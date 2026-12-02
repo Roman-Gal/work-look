@@ -53,13 +53,17 @@ final class PreparedCvLayout
             }else{$current['lines'][]=$line;}
         }
         if($current['lines']!==[] || $current['heading']!==''){$sections[]=$this->section($current);}
+        return $this->assemble($name,$headline,$header,$sections);
+    }
+    public function assemble(string $name,string $headline,array $contacts,array $sections): array
+    {
         $rows=[];
         for($i=0;$i<count($sections);$i++){
             $row=[$sections[$i]];
             if($this->compact($sections[$i]) && isset($sections[$i+1]) && $this->compact($sections[$i+1])){$row[]=$sections[++$i];}
             $rows[]=$row;
         }
-        return ['name'=>$name,'headline'=>$headline,'contacts'=>$header,'rows'=>$rows];
+        return ['name'=>$name,'headline'=>$headline,'contacts'=>$contacts,'rows'=>$rows];
     }
     private function compact(array $section): bool
     {

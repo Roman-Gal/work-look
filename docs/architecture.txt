@@ -1,11 +1,12 @@
 WorkLook implementation map
 Originally recorded 2026-11-20; current deployment details: mydevil-deployment.txt.
 
-Default flow (operator-assisted batches, 2026-11-25)
+Default flow (operator-assisted batches; protocol 3 prepared locally 2026-12-02)
 Browser /resume upload -> private PDF/text + privacy notice version in DB
  -> /requests/new -> LocalWorkRequest snapshot (one pending request per account)
  -> operator download -> optional Codex CLI or manual desktop-app processing
- -> reviewed JSON upload -> owner result page + PDF rendering + email notification.
+ -> one AI structured response -> code validation/assembly + offline previews
+ -> reviewed JSON upload (compatible server required) -> owner page/PDF + template email.
 Machine transfer uses a dedicated token hash; no website API model call or trial
 reservation occurs in this flow. See local-processing.txt for boundaries.
 
@@ -52,6 +53,10 @@ Code map
  src/Controller/: private pages, profile forms, CV PDFs, statuses and webhook gateway.
  src/Service/CanonicalCv.php: independent fact validation.
  src/Service/SearchAllowance.php and SearchLauncher.php: transactional free-search debit.
+ src/Service/ResumeSourceMap.php: request-scoped deterministic text references.
+ src/Service/StructuredWorkResult.php: typed protocol-3 validation and content assembly.
+ src/Service/StructuredCv.php: localized sections for the single branded CV template.
+ tools/local-worker/assemble.php: same validation/rendering offline, without kernel/DB/mail.
  src/Service/CvPdfRenderer.php: embedded local Zakon Text fonts, private var/pdf-fonts/
  cache, remote/JS/PHP disabled, chroot restricted to var and the font directory.
  assets/styles/fonts.css: four font faces; assets/fonts/zakon/NOTICE.txt: provenance.

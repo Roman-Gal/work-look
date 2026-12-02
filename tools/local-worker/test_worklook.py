@@ -29,6 +29,7 @@ class BatchTransferTest(unittest.TestCase):
                         'knowledge': [{'scope': 'private', 'content': 'Owner-specific prompt'}]}
         self.rows = [{'id': self.job, 'status': 'queued'}]
         self.posts = []
+        self.protocols = None
 
     def fake_api(self, origin, token, path, payload=None, **kwargs):
         self.assertEqual('test-credential', token)
@@ -36,7 +37,9 @@ class BatchTransferTest(unittest.TestCase):
             self.posts.append(payload)
             return b'{"published":true,"notification_sent":true}'
         if path == 'manifest':
-            return json.dumps({'schema_version': 1, 'requests': self.rows}).encode()
+            document = {'schema_version': 1, 'requests': self.rows}
+            if self.protocols is not None:document['supported_result_protocols'] = self.protocols
+            return json.dumps(document).encode()
         if path == 'knowledge':
             return b'{"entries":[{"scope":"reviewed_shared","content":"Shared tip"}]}'
         if path.endswith('/package'):
@@ -143,6 +146,27 @@ class BatchTransferTest(unittest.TestCase):
         with patch.object(w.urllib.request,'build_opener') as opener,self.assertRaises(w.TransferError):
             w.api('https://worklook.test','fixture-token','a'*32+'/result',{'summary':'x'*500001})
         opener.assert_not_called()
+
+    def test_protocol_three_is_blocked_before_upload_to_old_server(self):
+        with self.mocked():
+            w.sync(self.root)
+            w.save_json(self.root / 'jobs' / self.job / 'result.json', {
+                'request_id': self.job, 'source_sha256': self.package['input']['source_sha256'], 'protocol_version': 3})
+            with self.assertRaisesRegex(w.TransferError, 'does not support'):
+                w.publish(self.root, reviewed=True)
+            self.assertEqual([], self.posts)
+
+    def test_structured_publication_requires_receipt_for_the_exact_reviewed_document(self):
+        self.protocols = [1, 2, 3]
+        with self.mocked():
+            w.sync(self.root)
+            folder = self.root / 'jobs' / self.job
+            w.save_json(folder / 'result.json', {'request_id': self.job, 'source_sha256': self.package['input']['source_sha256'], 'protocol_version': 3})
+            for receipt in [None, {'result_sha256': '0' * 64}]:
+                if receipt is not None:w.save_json(folder / 'assembly.json', receipt)
+                with self.assertRaisesRegex(w.TransferError, 'assemble'):
+                    w.publish(self.root, reviewed=True)
+            self.assertEqual([], self.posts)
 
 
 if __name__ == '__main__':

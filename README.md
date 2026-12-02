@@ -244,6 +244,12 @@ current. Docker is optional locally and is not a hosting requirement.
 | [Specification](docs/specification.txt) | Original goals and later product decisions |
 | [Research](docs/research/00-README.txt) | API/RSS findings, contracts, requests and dated evidence |
 
+Local/GitHub update (2026-12-02): structured protocol 3 moves CV/page/email
+assembly into code and uses one Codex research/adaptation invocation per request.
+The worker creates offline PDF/result/email previews from ai-result.json. Existing
+results stay compatible. New-format publication requires a compatible server;
+this update has **not been deployed to MyDevil**. See [local processing](docs/local-processing.txt).
+
 Verified hosted runtime: 1fd05e0 (three-stage local processing, selected sites,
 independent result language, classified links and transparent CV adaptation).
 The live dashboard/resume form expose eight source checkboxes and both settings.

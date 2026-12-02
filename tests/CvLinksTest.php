@@ -54,4 +54,10 @@ final class CvLinksTest extends TestCase
         self::assertStringNotContainsString('>https://example.test/',$html);
         self::assertStringContainsString('>My profile</a>',$html);
     }
+    public function testGenericClassificationCannotHideEmailAddress(): void
+    {
+        $html=(string)(new CvLinks([['url'=>'mailto:person@example.test','category'=>'email','label'=>'Email']],'pl'))->render('person@example.test');
+        self::assertStringContainsString('Email · person@example.test',$html);
+        self::assertStringContainsString('href="mailto:person@example.test"',$html);
+    }
 }

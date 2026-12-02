@@ -37,6 +37,15 @@ final class CvPdfRenderer
             || isset($parts['user']) || isset($parts['pass']) || isset($parts['query']) || isset($parts['fragment']) || !in_array($parts['path']??'',['','/'],true)){return '';}
         return rtrim($this->origin,'/').'/';
     }
+    public function renderStructured(array $cv,array $sourceLinks,string $language,array $classifiedLinks=[]): string
+    {
+        $language=in_array($language,['pl','uk','en'],true)?$language:'en';
+        $sourceLinks=array_values(array_filter($sourceLinks,fn($url)=>$url!==$this->brandUrl()));
+        return $this->document($this->twig->render('cv/prepared.html.twig',[
+            'cv'=>(new StructuredCv())->layout($cv,$language,$sourceLinks),'cvBrandUrl'=>$this->brandUrl(),
+            'cvLinks'=>new CvLinks($classifiedLinks,$language),'sourceLinks'=>[],'language'=>$language,
+        ]));
+    }
     private function document(string $html): string
     {
         $fontSource = $this->projectDir.'/assets/fonts/zakon';

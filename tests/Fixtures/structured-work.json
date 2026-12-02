@@ -1,0 +1,247 @@
+{
+  "package": {
+    "schema_version": 3,
+    "request_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "locale": "uk",
+    "instructions": "Synthetic input only.",
+    "input": {
+      "source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "resume_text": "Jan Testowy\nProgramista PHP\njan.testowy@example.test\n+48 500 000 000\nExample Studio\nProgramista\n2021 - 2026\nRozwój aplikacji PHP i integracji REST API.\nTesty automatyczne i dokumentacja.\nProjekt osobisty: Portfolio API\n2024\nTworzenie własnego API w PHP.\nUczelnia Testowa\nInformatyka\n2017 - 2021\nPHP\nREST API\nPolski B2\nAngielski B1\nCertyfikat PHP (przykład)\n2023\nhttps://github.com/example\nhttps://www.linkedin.com/in/example/\nhttps://example.test/cert/php?course=php&lang=pl",
+      "resume_links": [
+        "mailto:jan.testowy@example.test",
+        "https://github.com/example",
+        "https://www.linkedin.com/in/example/",
+        "https://example.test/cert/php?course=php&lang=pl"
+      ],
+      "search_request": "PHP / REST, praca zdalna",
+      "requested_language": "auto",
+      "adaptation_mode": "enhanced",
+      "selected_sources": [
+        "solidjobs"
+      ],
+      "output_language_hint": "pl"
+    },
+    "knowledge": []
+  },
+  "result": {
+    "request_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "protocol_version": 3,
+    "resume_language": "pl",
+    "language": "pl",
+    "notes": [],
+    "candidate": {
+      "name": "Jan Testowy",
+      "headline": "Programista PHP",
+      "contact_lines": [
+        "jan.testowy@example.test",
+        "+48 500 000 000"
+      ],
+      "summary": [
+        {
+          "text": "Rozwój aplikacji PHP i integracji REST API.",
+          "source_ids": [
+            "s0008"
+          ],
+          "kind": "source"
+        }
+      ],
+      "skills": [
+        {
+          "text": "PHP",
+          "source_ids": [
+            "s0016"
+          ],
+          "kind": "source"
+        },
+        {
+          "text": "REST API",
+          "source_ids": [
+            "s0017"
+          ],
+          "kind": "source"
+        }
+      ],
+      "records": [
+        {
+          "id": "r1",
+          "section": "experience",
+          "organization": "Example Studio",
+          "title": "Programista",
+          "period": "2021 - 2026",
+          "details": [
+            {
+              "text": "Rozwój aplikacji PHP i integracji REST API.",
+              "source_ids": [
+                "s0008"
+              ],
+              "kind": "source"
+            },
+            {
+              "text": "Testy automatyczne i dokumentacja.",
+              "source_ids": [
+                "s0009"
+              ],
+              "kind": "source"
+            }
+          ]
+        },
+        {
+          "id": "r2",
+          "section": "projects",
+          "organization": "Portfolio API",
+          "title": "",
+          "period": "2024",
+          "details": [
+            {
+              "text": "Tworzenie własnego API w PHP.",
+              "source_ids": [
+                "s0012"
+              ],
+              "kind": "source"
+            }
+          ]
+        },
+        {
+          "id": "r3",
+          "section": "education",
+          "organization": "Uczelnia Testowa",
+          "title": "Informatyka",
+          "period": "2017 - 2021",
+          "details": []
+        },
+        {
+          "id": "r4",
+          "section": "certificates",
+          "organization": "",
+          "title": "Certyfikat PHP (przykład)",
+          "period": "2023",
+          "details": []
+        }
+      ],
+      "languages": [
+        {
+          "text": "Polski B2",
+          "source_ids": [
+            "s0018"
+          ],
+          "kind": "source"
+        },
+        {
+          "text": "Angielski B1",
+          "source_ids": [
+            "s0019"
+          ],
+          "kind": "source"
+        }
+      ],
+      "additional": []
+    },
+    "candidate_links": [
+      {
+        "url": "mailto:jan.testowy@example.test",
+        "label": "Email",
+        "category": "email"
+      },
+      {
+        "url": "https://github.com/example",
+        "label": "Projekty PHP",
+        "category": "code"
+      },
+      {
+        "url": "https://www.linkedin.com/in/example/",
+        "label": "Profil zawodowy",
+        "category": "linkedin"
+      },
+      {
+        "url": "https://example.test/cert/php?course=php&lang=pl",
+        "label": "Certyfikat PHP",
+        "category": "certificate"
+      }
+    ],
+    "source_report": [
+      {
+        "source": "solidjobs",
+        "status": "checked",
+        "details": "Synthetic posting used for testing.",
+        "checked_urls": [
+          "https://solid.jobs/offer/synthetic-test"
+        ]
+      }
+    ],
+    "matches": [
+      {
+        "source": "solidjobs",
+        "title": "Programista PHP / REST",
+        "company": "Firma demonstracyjna",
+        "url": "https://solid.jobs/offer/synthetic-test",
+        "location": "Zdalnie",
+        "salary": "Nie podano",
+        "checked_at": "__TODAY__",
+        "description": "Synthetic PHP and REST API responsibilities; SQL is optional.",
+        "fit": [
+          "Doświadczenie w PHP i REST API."
+        ],
+        "gaps": [
+          "SQL wymaga potwierdzenia."
+        ],
+        "cv": {
+          "status": "prepare",
+          "summary": [
+            {
+              "text": "Programista PHP z doświadczeniem w integracjach REST API.",
+              "source_ids": [
+                "s0008"
+              ],
+              "kind": "wording"
+            }
+          ],
+          "skills": [
+            {
+              "text": "PHP",
+              "source_ids": [
+                "s0016"
+              ],
+              "kind": "source"
+            },
+            {
+              "text": "REST API",
+              "source_ids": [
+                "s0017"
+              ],
+              "kind": "source"
+            },
+            {
+              "text": "Podstawy SQL - do potwierdzenia",
+              "source_ids": [
+                "s0008"
+              ],
+              "kind": "inference"
+            }
+          ],
+          "record_changes": [
+            {
+              "record_id": "r1",
+              "details": [
+                {
+                  "text": "Rozwój aplikacji PHP oraz integracji REST API.",
+                  "source_ids": [
+                    "s0008"
+                  ],
+                  "kind": "wording"
+                },
+                {
+                  "text": "Testy automatyczne i dokumentacja.",
+                  "source_ids": [
+                    "s0009"
+                  ],
+                  "kind": "source"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -53,7 +53,9 @@ final class LocalWorkController extends AbstractController
     {
         $job=$this->owned($id); $match=$job->result['matches'][$index]??null;
         if ($job->status!=='completed' || !$match || $match['cv_text']==='') { throw $this->createNotFoundException(); }
-        return new Response($pdf->renderPrepared($match['cv_text'],$work->sourceLinks($job),$work->resultLanguage($job),$job->result['candidate_links']??[]),200,['Content-Type'=>'application/pdf','Content-Disposition'=>'attachment; filename="worklook-cv-'.($index+1).'.pdf"']);
+        $links=$work->sourceLinks($job);$language=$work->resultLanguage($job);$classified=$job->result['candidate_links']??[];
+        $bytes=isset($match['cv_data'])?$pdf->renderStructured($match['cv_data'],$links,$language,$classified):$pdf->renderPrepared($match['cv_text'],$links,$language,$classified);
+        return new Response($bytes,200,['Content-Type'=>'application/pdf','Content-Disposition'=>'attachment; filename="worklook-cv-'.($index+1).'.pdf"']);
     }
     #[Route('/requests/{id}/remove', name:'app_local_remove', requirements:['id'=>'[a-f0-9]{32}'], methods:['POST'])]
     public function remove(string $id, Request $request, LockFactory $locks): Response

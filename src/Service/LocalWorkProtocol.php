@@ -11,11 +11,11 @@ final class LocalWorkProtocol
         if(!is_string($value) || mb_strlen($value)>$max || (!$empty && trim($value)==='')){throw new \InvalidArgumentException('Invalid workflow text.');}
         return trim($value);
     }
-    public function extendResult(array $data,LocalWorkRequest $job,array $clean,array $sourceLinks): array
+    public function metadata(array $data,LocalWorkRequest $job,array $sourceLinks,int $version=2): array
     {
         $settings=(new LocalSearchSettings())->forInput($job->input);$catalog=new LocalSearchSettings();
         $language=$data['language']??null;
-        if(($data['protocol_version']??null)!==2 || !in_array($language,['pl','uk','en'],true)
+        if(($data['protocol_version']??null)!==$version || !in_array($language,['pl','uk','en'],true)
             || ($settings['requested_language']!=='auto' && $language!==$settings['requested_language'])){throw new \InvalidArgumentException('Invalid result language or workflow version.');}
         $links=$data['candidate_links']??null;$reports=$data['source_report']??null;
         if(!is_array($links) || !array_is_list($links) || count($links)>100 || !is_array($reports) || !array_is_list($reports)
@@ -37,6 +37,12 @@ final class LocalWorkProtocol
             if(in_array($report['status'],['checked','no_results'],true) && $report['checked_urls']===[]){throw new \InvalidArgumentException('A checked source needs a checked URL.');}
             $coverage[]=['source'=>$report['source'],'status'=>$report['status'],'details'=>$this->text($report['details']??null,3000),'checked_urls'=>$report['checked_urls']];$seen[$report['source']]=true;
         }
+        return ['protocol_version'=>$version,'language'=>$language,'candidate_links'=>$described,'source_report'=>$coverage];
+    }
+    public function extendResult(array $data,LocalWorkRequest $job,array $clean,array $sourceLinks): array
+    {
+        $metadata=$this->metadata($data,$job,$sourceLinks);
+        $settings=(new LocalSearchSettings())->forInput($job->input);$catalog=new LocalSearchSettings();
         $source=preg_replace('/\s+/u',' ',$job->input['resume_text']);
         foreach($clean['matches'] as $index=>&$match){
             $original=$data['matches'][$index];$site=$catalog->sourceForUrl($match['url']);
@@ -54,6 +60,6 @@ final class LocalWorkProtocol
             }
         }
         unset($match);
-        return $clean+['protocol_version'=>2,'language'=>$language,'candidate_links'=>$described,'source_report'=>$coverage];
+        return $clean+$metadata;
     }
 }

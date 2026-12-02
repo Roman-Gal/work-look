@@ -30,7 +30,7 @@ final class LocalWorkerController extends AbstractController
         $this->authorize($request);
         // Deliberately no resume text, file bytes, email addresses or private prompts in the inventory.
         $rows=$this->em->getConnection()->fetchAllAssociative('SELECT id, status FROM local_work_request ORDER BY created_at ASC');
-        return $this->json(['schema_version'=>1,'requests'=>$rows]);
+        return $this->json(['schema_version'=>1,'supported_result_protocols'=>[1,2,3],'requests'=>$rows]);
     }
     #[Route('/knowledge', name:'worker_knowledge', methods:['GET'])]
     public function knowledge(Request $request): JsonResponse { $this->authorize($request); return $this->json(['entries'=>$this->work->knowledge()]); }
@@ -59,7 +59,8 @@ final class LocalWorkerController extends AbstractController
             try { $clean=$this->work->validate($data,$job); }
             catch (\InvalidArgumentException $error) { return $this->json(['error'=>$error->getMessage()],422); }
             if ($job->status==='completed') {
-                if ($job->result!==$clean) { return $this->json(['error'=>'This result is already published.'],409); }
+                $sameStructured=($clean['protocol_version']??null)===3 && ($job->result['payload_sha256']??null)===$clean['payload_sha256'];
+                if (!$sameStructured && $job->result!==$clean) { return $this->json(['error'=>'This result is already published.'],409); }
             } else {
                 $job->result=$clean; $job->status='completed'; $job->activeUserKey=null; $job->completedAt=new \DateTimeImmutable(); $this->em->flush();
             }

@@ -23,7 +23,7 @@ final class LocalWork
         $job->input = ['resume_text'=>$draft->text, 'filename'=>$draft->filename, 'source_sha256'=>$draft->contentHash,
             'search_request'=>$draft->requestText, 'user_preferences'=>$draft->preferences,
             'privacy_version'=>$draft->privacyVersion, 'acknowledged_at'=>$draft->privacyAcknowledgedAt->format(DATE_ATOM),
-            'workflow_version'=>2,'interface_locale'=>$locale,'source_language_hint'=>$hint,
+            'workflow_version'=>3,'interface_locale'=>$locale,'source_language_hint'=>$hint,
             'output_language_hint'=>$settings['requested_language']==='auto'?$hint:$settings['requested_language'],'ignore_images'=>true]+$settings;
         $this->em->persist($job); $this->em->flush(); return $job;
     }
@@ -46,12 +46,12 @@ final class LocalWork
     {
         $input=$job->input;$input['resume_links']=$this->sourceLinks($job);
         $settings=(new LocalSearchSettings())->forInput($input);$input=array_replace($input,$settings);
-        $input['workflow_version']=2;$input['ignore_images']=true;$input['interface_locale']=$job->locale;
+        $input['workflow_version']=3;$input['ignore_images']=true;$input['interface_locale']=$job->locale;
         $input['source_language_hint']??=(new LocalSearchSettings())->sourceLanguageHint($input['resume_text'],$job->locale);
         $input['output_language_hint']=$settings['requested_language']==='auto'?$input['source_language_hint']:$settings['requested_language'];
         $sources=array_intersect_key(LocalSearchSettings::SOURCES,array_flip($settings['selected_sources']));
-        return ['schema_version'=>2,'request_id'=>$job->id,'locale'=>$job->locale,'created_at'=>$job->createdAt->format(DATE_ATOM),
-            'input'=>$input,'selected_sources'=>$sources,'knowledge'=>$this->knowledge($job), 'instructions'=>self::instructions()];
+        return ['schema_version'=>3,'request_id'=>$job->id,'locale'=>$job->locale,'created_at'=>$job->createdAt->format(DATE_ATOM),
+            'input'=>$input,'selected_sources'=>$sources,'knowledge'=>$this->knowledge($job), 'instructions'=>LocalWorkInstructions::structured()];
     }
     public function sourceLinks(LocalWorkRequest $job): array
     {
@@ -70,6 +70,8 @@ final class LocalWork
     }
     public function validate(array $data, LocalWorkRequest $job): array
     {
+        if (($data['protocol_version']??null)===3) { return (new StructuredWorkResult())->validate($data,$job,$this->sourceLinks($job)); }
+        if (($job->input['workflow_version']??1)>=3) { throw new \InvalidArgumentException('This request requires structured result protocol 3.'); }
         if (($data['request_id']??null)!==$job->id || ($data['source_sha256']??null)!==$job->input['source_sha256'] || !is_string($data['summary']??null)
             || mb_strlen($data['summary'])>12000 || !is_array($data['matches']??null) || !array_is_list($data['matches']) || count($data['matches'])>10) {
             throw new \InvalidArgumentException('Invalid result envelope.');

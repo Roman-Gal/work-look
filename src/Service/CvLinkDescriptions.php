@@ -6,6 +6,8 @@ final class CvLinkDescriptions
 {
     public function describe(string $url,array $descriptions,string $language,?string $labelOverride = null): string
     {
+        // A generic AI label such as "Email" must never hide the actual contact address.
+        if (str_starts_with($url,'mailto:')) { return 'Email · '.substr($url,7); }
         $parts=parse_url($url);$host=strtolower($parts['host']??'');$path=trim($parts['path']??'','/');
         $category='website';$label=$host.($path!==''?'/'.$path:'');
         if(str_starts_with($url,'mailto:')){$category='email';$label=substr($url,7);}

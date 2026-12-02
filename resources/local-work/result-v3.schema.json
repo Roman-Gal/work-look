@@ -1,0 +1,611 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "source_sha256",
+    "protocol_version",
+    "resume_language",
+    "language",
+    "notes",
+    "candidate",
+    "candidate_links",
+    "source_report",
+    "matches"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "maxLength": 32
+    },
+    "source_sha256": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "protocol_version": {
+      "type": "integer",
+      "enum": [
+        3
+      ]
+    },
+    "resume_language": {
+      "type": "string",
+      "maxLength": 40,
+      "enum": [
+        "pl",
+        "uk",
+        "en",
+        "other"
+      ]
+    },
+    "language": {
+      "type": "string",
+      "maxLength": 40,
+      "enum": [
+        "pl",
+        "uk",
+        "en"
+      ]
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 1200
+      },
+      "maxItems": 8
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "headline",
+        "contact_lines",
+        "summary",
+        "skills",
+        "records",
+        "languages",
+        "additional"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 110
+        },
+        "headline": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "contact_lines": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 180
+          },
+          "maxItems": 6
+        },
+        "summary": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text",
+              "source_ids",
+              "kind"
+            ],
+            "properties": {
+              "text": {
+                "type": "string",
+                "maxLength": 1600
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 5
+                },
+                "maxItems": 8
+              },
+              "kind": {
+                "type": "string",
+                "maxLength": 40,
+                "enum": [
+                  "source",
+                  "wording",
+                  "inference"
+                ]
+              }
+            }
+          },
+          "maxItems": 4
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text",
+              "source_ids",
+              "kind"
+            ],
+            "properties": {
+              "text": {
+                "type": "string",
+                "maxLength": 1600
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 5
+                },
+                "maxItems": 8
+              },
+              "kind": {
+                "type": "string",
+                "maxLength": 40,
+                "enum": [
+                  "source",
+                  "wording",
+                  "inference"
+                ]
+              }
+            }
+          },
+          "maxItems": 30
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "section",
+              "organization",
+              "title",
+              "period",
+              "details"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 24
+              },
+              "section": {
+                "type": "string",
+                "maxLength": 40,
+                "enum": [
+                  "experience",
+                  "education",
+                  "projects",
+                  "certificates"
+                ]
+              },
+              "organization": {
+                "type": "string",
+                "maxLength": 250
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 250
+              },
+              "period": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "details": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "text",
+                    "source_ids",
+                    "kind"
+                  ],
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "maxLength": 1600
+                    },
+                    "source_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 5
+                      },
+                      "maxItems": 8
+                    },
+                    "kind": {
+                      "type": "string",
+                      "maxLength": 40,
+                      "enum": [
+                        "source",
+                        "wording",
+                        "inference"
+                      ]
+                    }
+                  }
+                },
+                "maxItems": 16
+              }
+            }
+          },
+          "maxItems": 40
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text",
+              "source_ids",
+              "kind"
+            ],
+            "properties": {
+              "text": {
+                "type": "string",
+                "maxLength": 1600
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 5
+                },
+                "maxItems": 8
+              },
+              "kind": {
+                "type": "string",
+                "maxLength": 40,
+                "enum": [
+                  "source",
+                  "wording",
+                  "inference"
+                ]
+              }
+            }
+          },
+          "maxItems": 12
+        },
+        "additional": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text",
+              "source_ids",
+              "kind"
+            ],
+            "properties": {
+              "text": {
+                "type": "string",
+                "maxLength": 1600
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 5
+                },
+                "maxItems": 8
+              },
+              "kind": {
+                "type": "string",
+                "maxLength": 40,
+                "enum": [
+                  "source",
+                  "wording",
+                  "inference"
+                ]
+              }
+            }
+          },
+          "maxItems": 8
+        }
+      }
+    },
+    "candidate_links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "url",
+          "label",
+          "category"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 40,
+            "enum": [
+              "certificate",
+              "code",
+              "linkedin",
+              "social",
+              "portfolio",
+              "website",
+              "email",
+              "other"
+            ]
+          }
+        }
+      },
+      "maxItems": 100
+    },
+    "source_report": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "status",
+          "details",
+          "checked_urls"
+        ],
+        "properties": {
+          "source": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "status": {
+            "type": "string",
+            "maxLength": 40,
+            "enum": [
+              "checked",
+              "no_results",
+              "blocked",
+              "not_checked"
+            ]
+          },
+          "details": {
+            "type": "string",
+            "maxLength": 3000
+          },
+          "checked_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2000
+            },
+            "maxItems": 20
+          }
+        }
+      },
+      "maxItems": 8
+    },
+    "matches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "title",
+          "company",
+          "url",
+          "location",
+          "salary",
+          "checked_at",
+          "description",
+          "fit",
+          "gaps",
+          "cv"
+        ],
+        "properties": {
+          "source": {
+            "type": "string",
+            "maxLength": 3000
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 3000
+          },
+          "company": {
+            "type": "string",
+            "maxLength": 3000
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 3000
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 3000
+          },
+          "salary": {
+            "type": "string",
+            "maxLength": 3000
+          },
+          "checked_at": {
+            "type": "string",
+            "maxLength": 3000
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 12000
+          },
+          "fit": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 1200
+            },
+            "maxItems": 8
+          },
+          "gaps": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 1200
+            },
+            "maxItems": 8
+          },
+          "cv": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "summary",
+              "skills",
+              "record_changes"
+            ],
+            "properties": {
+              "status": {
+                "type": "string",
+                "maxLength": 40,
+                "enum": [
+                  "prepare",
+                  "skip"
+                ]
+              },
+              "summary": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "text",
+                    "source_ids",
+                    "kind"
+                  ],
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "maxLength": 1600
+                    },
+                    "source_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 5
+                      },
+                      "maxItems": 8
+                    },
+                    "kind": {
+                      "type": "string",
+                      "maxLength": 40,
+                      "enum": [
+                        "source",
+                        "wording",
+                        "inference"
+                      ]
+                    }
+                  }
+                },
+                "maxItems": 4
+              },
+              "skills": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "text",
+                    "source_ids",
+                    "kind"
+                  ],
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "maxLength": 1600
+                    },
+                    "source_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 5
+                      },
+                      "maxItems": 8
+                    },
+                    "kind": {
+                      "type": "string",
+                      "maxLength": 40,
+                      "enum": [
+                        "source",
+                        "wording",
+                        "inference"
+                      ]
+                    }
+                  }
+                },
+                "maxItems": 30
+              },
+              "record_changes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "record_id",
+                    "details"
+                  ],
+                  "properties": {
+                    "record_id": {
+                      "type": "string",
+                      "maxLength": 24
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "text",
+                          "source_ids",
+                          "kind"
+                        ],
+                        "properties": {
+                          "text": {
+                            "type": "string",
+                            "maxLength": 1600
+                          },
+                          "source_ids": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "maxLength": 5
+                            },
+                            "maxItems": 8
+                          },
+                          "kind": {
+                            "type": "string",
+                            "maxLength": 40,
+                            "enum": [
+                              "source",
+                              "wording",
+                              "inference"
+                            ]
+                          }
+                        }
+                      },
+                      "maxItems": 16
+                    }
+                  }
+                },
+                "maxItems": 40
+              }
+            }
+          }
+        }
+      },
+      "maxItems": 10
+    }
+  }
+}

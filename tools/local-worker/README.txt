@@ -1,6 +1,39 @@
 WorkLook local batch operator
 ============================
 
+Structured processing (prepared locally, 2026-12-02; not deployed to MyDevil)
+-------------------------------------------------------------------------
+The current worker makes ONE Codex research/adaptation invocation per pending job.
+Code builds ai-input.json from extracted text with stable source IDs, selected
+sources/preferences and up to 12 relevant-site KB entries (4000 characters each;
+omissions/truncation are explicit). No PDF images, OCR, credentials or other users.
+AI writes ai-result.json using the shared resources/local-work/result-v3.schema.json:
+a common candidate baseline once, current vacancies and per-vacancy summary/skill/
+experience/project changes. Source references replace repeated full quotes.
+Code inherits unchanged records, keeps protected source fields, resolves references,
+checks URLs/language/date/domain/strict mode, and generates all template wording.
+This verifies provenance, not semantic truth; operator review remains required.
+
+New local commands (no network, no model call, no email):
+ python tools/local-worker/worklook.py prepare --root <private-workspace>
+ python tools/local-worker/worklook.py assemble --root <private-workspace>
+05-Prepare-cached.cmd prepares cached queued packages without contacting MyDevil.
+04-Assemble-local.cmd turns ai-result.json into preview/cv-*.pdf, preview/result.html,
+preview/email.html and preview/rendered-result.json; result.json is promoted only
+after successful validation/rendering. Uses the same PHP assembler/PDF/Twig/email
+components as the website; PHP CLI and installed Composer dependencies are needed.
+Existing reviewed result.json is never replaced with a different draft implicitly.
+Preview pages have no account/deletion/publication forms. They are private files.
+
+01-Download.cmd prepares modern cached inputs, including old schema-2 packages.
+02-Download-and-Codex.cmd downloads, invokes Codex once and assembles automatically.
+The old pipeline.py remains available for legacy three-stage drafts/receipts.
+Protocol-1/2 saved results and publication retries remain compatible on the new server.
+A server manifest must advertise protocol 3 before a new result can be uploaded;
+the current old MyDevil runtime does not, so publication is blocked before POST.
+This change is local/GitHub only. Do not deploy or send real customer notifications
+as part of validation. No real inference was used for development or tests.
+
 This is a manual transfer utility, not a daemon or a scheduled automation.
 It uses the Python standard library and Windows DPAPI. No OpenAI API key is needed.
 
@@ -20,17 +53,24 @@ Daily workflow:
  02-Download-and-Codex.cmd: do the same, then run Codex CLI sequentially.
  03-Publish-reviewed.cmd: synchronize deletion/status, ask for explicit review,
                         upload results and send the owner's notification.
+ 04-Assemble-local.cmd: validate AI JSON and build local PDF/page/email previews.
+ 05-Prepare-cached.cmd: prepare cached queued inputs offline.
 
-For the manual desktop-app route, click 01-Download.cmd, open WorkLook-Local as
-the workspace in the Codex app and ask it to follow RUN_TODAY.md. Each job's
-TASK.md and package.json are the relevant inputs; source PDF photos/images are ignored. Result files must be
-jobs/<id>/result.json matching result.schema.json. Review candidate facts, job
-status, links, gaps and CV wording, then use 03-Publish-reviewed.cmd.
-Do not confuse the Windows launchers with commands to paste into the chat.
+For the manual desktop-app route, use 01-Download.cmd (sync) or 05-Prepare-cached.cmd
+(offline), open WorkLook-Local in the Codex app and follow RUN_TODAY.md. AI reads
+AI-TASK.md, ai-input.json and ai-result.schema.json, writes ai-result.json, then the
+operator/authorized chat runs 04-Assemble-local.cmd. Review the generated page,
+PDFs, inferences, language and original vacancy links. Code creates result.json;
+do not have AI write the final PDF, page, email or free-form CV text.
+03-Publish-reviewed.cmd additionally requires a matching assembly receipt for the
+exact protocol-3 document and a server manifest advertising support. Publication
+may send email, so it remains separate from local assembly and review.
+Do not confuse Windows launchers with commands to paste into a chat. Setup pins
+Python and, when available, WORKLOOK_PHP_BINARY for Explorer launches.
 
 The CLI button enforces forced_login_method=chatgpt and removes API key environment
-variables. New packages run three serial Codex invocations: 01-Intake.md produces
-01-profile.json; 02-Search.md produces 02-vacancies.json; 03-Adapt.md produces
+variables. Legacy protocol-2 processing used three serial Codex invocations: 01-Intake.md produced
+01-profile.json; 02-Search.md produced 02-vacancies.json; 03-Adapt.md produced
 result.json. Only the search invocation enables live web search. The source text
 and URL annotations are used; photos, images and OCR are excluded.
 Each stage has its own JSON schema, log and input/output hash receipt in

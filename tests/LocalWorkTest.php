@@ -50,6 +50,8 @@ final class LocalWorkTest extends WebTestCase
     }
     private function validResult(LocalWorkRequest $job): array
     {
+        // These assertions exercise already-queued protocol-2 jobs, not newly created protocol-3 requests.
+        $job->input['workflow_version']=2;$this->em->flush();
         return ['request_id'=>$job->id,'source_sha256'=>$job->input['source_sha256'],'summary'=>'Verified shortlist.', 'protocol_version'=>2,'language'=>'en','candidate_links'=>[],
             'source_report'=>array_map(static fn($id)=>['source'=>$id,'status'=>'checked','details'=>'Checked fixture.','checked_urls'=>[\App\Service\LocalSearchSettings::SOURCES[$id]['url']]],$job->input['selected_sources']),
             'matches'=>[['source'=>'solidjobs','title'=>'PHP Developer','company'=>'Example','url'=>'https://solid.jobs/offer/test','location'=>'Remote Poland','salary'=>'Unknown','fit'=>'PHP','gaps'=>'React unknown',
@@ -192,8 +194,8 @@ final class LocalWorkTest extends WebTestCase
         $this->em->clear();$job=$this->em->getRepository(LocalWorkRequest::class)->findOneBy(['user'=>$this->owner]);
         self::assertSame(['justjoinit','pracuj'],$job->input['selected_sources']);self::assertSame('pl',$job->input['output_language_hint']);self::assertSame('uk',$job->locale);
         $this->worker('GET',$job->id.'/package');self::assertResponseIsSuccessful();$package=json_decode($this->client->getResponse()->getContent(),true);
-        self::assertSame(2,$package['schema_version']);self::assertSame(['justjoinit','pracuj'],array_keys($package['selected_sources']));
-        self::assertTrue($package['input']['ignore_images']);self::assertStringContainsString('three sequential stages',$package['instructions']);
+        self::assertSame(3,$package['schema_version']);self::assertSame(['justjoinit','pracuj'],array_keys($package['selected_sources']));
+        self::assertTrue($package['input']['ignore_images']);self::assertStringContainsString('One research/adaptation pass',$package['instructions']);
         $this->client->loginUser($this->owner);$page=$this->client->request('GET','/');$form=$page->filter('form[action="/requests/new"]')->form();
         $this->client->submit($form);$this->em->clear();self::assertSame(1,$this->em->getRepository(LocalWorkRequest::class)->count([]));
         self::assertSame(['justjoinit','pracuj'],$this->em->find(LocalWorkRequest::class,$job->id)->input['selected_sources']);
@@ -219,5 +221,30 @@ final class LocalWorkTest extends WebTestCase
         $job->result=$data;$job->status='completed';$job->notificationSentAt=new \DateTimeImmutable();$this->em->flush();
         $this->worker('POST',$job->id.'/result',$data);self::assertResponseIsSuccessful();self::assertEmailCount(0);
         self::assertTrue(json_decode($this->client->getResponse()->getContent(),true)['notification_sent']);
+    }
+    public function testStructuredPublicationBuildsOwnerOnlyPdfAndTemplateEmailInCvLanguage(): void
+    {
+        [$package,$wire]=StructuredWorkResultTest::fixture();$draft=$this->draft();$draft->text=$package['input']['resume_text'];$this->em->flush();
+        $job=self::getContainer()->get(LocalWork::class)->start($draft,'uk',['selected_sources'=>['solidjobs']]);
+        $wire['request_id']=$job->id;$wire['source_sha256']=$job->input['source_sha256'];
+        $this->worker('GET','manifest');self::assertContains(3,json_decode($this->client->getResponse()->getContent(),true)['supported_result_protocols']);
+        $this->worker('POST',$job->id.'/result',$wire);self::assertResponseIsSuccessful();self::assertEmailCount(1);
+        $email=self::getMailerMessage();self::assertEmailAddressContains($email,'To',$this->owner->email);
+        self::assertStringContainsString('Twój wynik',$email->getSubject());self::assertStringContainsString('Zakon Text',$email->getHtmlBody());
+        self::assertStringNotContainsString('Jan Testowy',$email->getHtmlBody());
+        $this->worker('POST',$job->id.'/result',$wire);self::assertResponseIsSuccessful();self::assertEmailCount(0);
+        $reorder=function(array $item)use(&$reorder):array {
+            if (!array_is_list($item)) { $item=array_reverse($item,true); }
+            foreach ($item as &$value) { if (is_array($value)) { $value=$reorder($value); } } unset($value);
+            return $item;
+        };
+        $this->worker('POST',$job->id.'/result',$reorder($wire));self::assertResponseIsSuccessful();self::assertEmailCount(0);
+        $this->client->loginUser($this->owner);$this->client->request('GET','/requests/'.$job->id);
+        self::assertSelectorTextContains('.cv-conclusion','potwierdzenia');self::assertSelectorTextContains('article h2','Programista PHP / REST');
+        $this->client->request('GET','/requests/'.$job->id.'/cv/0.pdf');self::assertResponseIsSuccessful();
+        $pdf=(new \App\Service\TextPdfParser())->parseBytes($this->client->getResponse()->getContent());
+        foreach (['Jan Testowy','Uczelnia Testowa','Portfolio API','Powered by WorkLook'] as $value) { self::assertStringContainsString($value,$pdf['text']); }
+        foreach ($package['input']['resume_links'] as $url) { self::assertContains($url,$pdf['links']); }
+        $this->client->loginUser($this->other);$this->client->request('GET','/requests/'.$job->id.'/cv/0.pdf');self::assertResponseStatusCodeSame(404);
     }
 }
