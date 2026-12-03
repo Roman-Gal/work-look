@@ -1,7 +1,7 @@
 WorkLook implementation map
 Originally recorded 2026-11-20; current deployment details: mydevil-deployment.txt.
 
-Default flow (operator-assisted batches; protocol 3 prepared locally 2026-12-02)
+Default flow (operator-assisted batches; protocol 3 deployed 2026-12-03)
 Browser /resume upload -> private PDF/text + privacy notice version in DB
  -> /requests/new -> LocalWorkRequest snapshot (one pending request per account)
  -> operator download -> optional Codex CLI or manual desktop-app processing

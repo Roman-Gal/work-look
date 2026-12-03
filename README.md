@@ -244,22 +244,20 @@ current. Docker is optional locally and is not a hosting requirement.
 | [Specification](docs/specification.txt) | Original goals and later product decisions |
 | [Research](docs/research/00-README.txt) | API/RSS findings, contracts, requests and dated evidence |
 
-Local/GitHub update (2026-12-02): structured protocol 3 moves CV/page/email
-assembly into code and uses one Codex research/adaptation invocation per request.
-The worker creates offline PDF/result/email previews from ai-result.json. Existing
-results stay compatible. New-format publication requires a compatible server;
-this update has **not been deployed to MyDevil**. See [local processing](docs/local-processing.txt).
+Verified hosted runtime: **42bed22**, deployed 2026-12-03. Structured protocol 3
+moves CV/page/email assembly into code and uses one Codex research/adaptation
+invocation per request. The worker creates offline PDF/result/email previews from
+ai-result.json, and the server advertises support for protocols 1, 2 and 3.
+Previously reviewed results remain compatible. Audited administrator impersonation
+and return are active; the separate admin profile editor has been removed.
 
-Verified hosted runtime: 1fd05e0 (three-stage local processing, selected sites,
-independent result language, classified links and transparent CV adaptation).
-The live dashboard/resume form expose eight source checkboxes and both settings.
-The private package endpoint exports protocol 2 and the source-CV language hint.
-Native PHP validation and a synthetic Polish PDF passed; no real inference or
-customer notification was triggered. Existing users, profiles, drafts, requests,
-results and notification timestamps were preserved, with no migration, config
-or cron change. Temporary SSH access was revoked and fresh key-only login denied.
-Telegram bots and their databases were preserved. Runtime 251e6ef previously
-verified the customer's branded HTTPS PDF download; old results remain compatible.
+Native PHP 8.4.28 validation, synthetic structured/legacy PDF generation, HTTPS
+account/admin pages, transfer authentication and demo-account impersonation passed.
+A pre-activation PostgreSQL backup was created. Account and saved-result hashes,
+core counts, environment and cron were preserved with no migration. No real model
+call, result publication or notification was made. Temporary SSH access was
+revoked and fresh key-only login denied. See [local processing](docs/local-processing.txt)
+and [deployment](docs/mydevil-deployment.txt) for details.
 Older text-only drafts still require a reupload to retain the original PDF and
 acknowledge the current processing notice.
 

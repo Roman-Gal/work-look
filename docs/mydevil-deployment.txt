@@ -1,4 +1,33 @@
-CURRENT VERIFIED LOCAL-PROCESSING RELEASE — 2026-11-25
+CURRENT VERIFIED STRUCTURED-PROCESSING RELEASE — 2026-12-03
+URL: https://rh-additional.usermd.net/
+Runtime: 42bed22c6773cab0665e856bab502c18583ff188.
+Previous runtime: 1fd05e0d8da0e3ed68d7c8f3c0da929ad204a9e2.
+
+Deployed and checked:
+ - Protocol 3: one AI research/adaptation response; code assembles CVs, results and emails.
+ - /internal/local-work/manifest advertises supported_result_protocols [1,2,3].
+ - New requests require structured results; queued legacy and stored results remain compatible.
+ - Native PHP 8.4.28 container/Twig/schema/assets validation passed.
+ - Synthetic structured/legacy PDFs generated; Polish text, Zakon, links and credit retained.
+ - Source-bound candidate records and refusal of an invented employer verified natively.
+ - HTTPS account/resume/history/admin pages, private no-store/CSP and transfer auth passed.
+ - Admin entry into the existing demo account and return, CSRF/audit/role checks passed.
+ - Direct administrator profile editor and its POST operation are removed (405).
+ - Pre-activation backup: worklook-20261203T144521Z.dump; pg_restore --list checked.
+ - Core table counts, account hashes and request/result/notification hashes preserved.
+ - No schema migration, shared configuration or crontab change; Telegram untouched.
+ - No customer packages downloaded, no real inference, publication or notification by checks.
+ - Protected one-use OPcache helper files removed from current/previous public roots.
+ - Temporary deployment key revoked; fresh key-only SSH authentication denied.
+ - Current local temporary pair and the unused prior local pair removed.
+
+Local validation before release: 170 PHP tests / 995 assertions; 20 Python tests.
+Local operator START_CHAT_UA.txt/README updated without syncing candidate packages.
+Private evidence: var/deploy/structured3-*.json and apps/deploy-logs/structured3-*.
+This release also installs the previously pending administrator impersonation feature.
+Later documentation-only commits do not require another runtime deployment.
+
+PREVIOUS VERIFIED LOCAL-PROCESSING RELEASE — 2026-11-25
 URL: https://rh-additional.usermd.net/
 Runtime: dc8d4863719abee660d6cbe9bc11ac997d8ec321.
 Previous runtime: 3f9092ea9116aba78a8b898a4e2eabb609a88b4c.

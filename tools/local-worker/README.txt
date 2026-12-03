@@ -1,7 +1,7 @@
 WorkLook local batch operator
 ============================
 
-Structured processing (prepared locally, 2026-12-02; not deployed to MyDevil)
+Structured processing (deployed to MyDevil, 2026-12-03; runtime 42bed22)
 -------------------------------------------------------------------------
 The current worker makes ONE Codex research/adaptation invocation per pending job.
 Code builds ai-input.json from extracted text with stable source IDs, selected
@@ -30,9 +30,9 @@ Preview pages have no account/deletion/publication forms. They are private files
 The old pipeline.py remains available for legacy three-stage drafts/receipts.
 Protocol-1/2 saved results and publication retries remain compatible on the new server.
 A server manifest must advertise protocol 3 before a new result can be uploaded;
-the current old MyDevil runtime does not, so publication is blocked before POST.
-This change is local/GitHub only. Do not deploy or send real customer notifications
-as part of validation. No real inference was used for development or tests.
+MyDevil now advertises support for protocols 1, 2 and 3. Older servers are still
+blocked before POST. Publication remains an explicit reviewed operator action.
+Deployment validation made no real inference, result publication or notification.
 
 This is a manual transfer utility, not a daemon or a scheduled automation.
 It uses the Python standard library and Windows DPAPI. No OpenAI API key is needed.

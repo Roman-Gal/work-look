@@ -1,4 +1,4 @@
-Structured protocol 3 - local implementation, 2026-12-02 (NOT deployed)
+Structured protocol 3 - deployed 2026-12-03 (runtime 42bed22)
 -------------------------------------------------------------------------
 AI performs one research/adaptation pass and returns structured JSON only.
 PHP/Python own source-unit IDs, scoped input/KB preparation, download/storage,
@@ -34,8 +34,14 @@ Previously stored result JSON/PDF downloads keep their old path. Protocol 3 retr
 use a canonical payload fingerprint, so key order or presentation changes cannot
 replace the published result or cause normal duplicate notifications.
 The manifest advertises supported_result_protocols. The local utility refuses a
-protocol-3 POST to an older server. Current MyDevil remains on its prior runtime;
-no deployment, production publication or real email is authorized for this change.
+protocol-3 POST to an older server. MyDevil now advertises protocols 1, 2 and 3.
+Deployment verification used native PHP 8.4.28, synthetic structured and legacy PDFs,
+HTTPS account/admin pages and a metadata-only manifest check. No customer package
+was downloaded, no result published, no real model call or notification made.
+Pre-activation backup archive listing passed. Core data/result/account hashes,
+environment and cron were preserved without migration. Demo-only impersonation
+and return, CSRF, audit and removal of the direct profile editor passed over HTTPS.
+Temporary SSH access was revoked; fresh key-only authentication was denied.
 
 WorkLook operator-assisted processing — 2026-11-25
 

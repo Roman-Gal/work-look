@@ -1,5 +1,5 @@
 WorkLook administration and activity statistics
-2026-11-27
+2026-12-03
 
 The private /admin screen is separate from the normal search dashboard. Only the
 single administrator can access statistics and /admin/users. Navigation is visible
@@ -102,3 +102,7 @@ https://symfony.com/doc/7.4/security.html
 https://symfony.com/doc/7.4/deployment/proxies.html
 https://github.com/maxmind/MaxMind-DB-Reader-php
 https://db-ip.com/db/download/ip-to-country-lite
+
+Deployment verified 2026-12-03 in runtime 42bed22: existing demo account entry/return,
+CSRF, ordinary-role admin denial, both audit transitions and profile POST 405 passed
+over HTTPS. No customer profile, search, result or notification was changed.
