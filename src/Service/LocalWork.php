@@ -2,7 +2,7 @@
 declare(strict_types=1);
 namespace App\Service;
 
-use App\Entity\{KnowledgeEntry, LocalWorkRequest, ResumeDraft};
+use App\Entity\{AdminCvNotification, KnowledgeEntry, LocalWorkRequest, ResumeDraft};
 use Doctrine\ORM\EntityManagerInterface;
 
 final class LocalWork
@@ -25,7 +25,11 @@ final class LocalWork
             'privacy_version'=>$draft->privacyVersion, 'acknowledged_at'=>$draft->privacyAcknowledgedAt->format(DATE_ATOM),
             'workflow_version'=>3,'interface_locale'=>$locale,'source_language_hint'=>$hint,
             'output_language_hint'=>$settings['requested_language']==='auto'?$hint:$settings['requested_language'],'ignore_images'=>true]+$settings;
-        $this->em->persist($job); $this->em->flush(); return $job;
+        // The request and its single inbox/outbox event commit together. SMTP is never called here.
+        $this->em->wrapInTransaction(function () use ($job): void {
+            $this->em->persist($job);$this->em->persist(new AdminCvNotification($job));
+        });
+        return $job;
     }
     public function knowledge(?LocalWorkRequest $job = null): array
     {

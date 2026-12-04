@@ -11,7 +11,7 @@ final class AdminMigrationTest extends TestCase
     public function testMigrationPreservesExistingAccountsAndBuildsPortablePostgresSql(): void
     {
         $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
-        foreach (['Version20261120153213', 'Version20261120230000', 'Version20261120235900', 'Version20261124160000', 'Version20261124180000', 'Version20261125140000'] as $name) {
+        foreach (['Version20261120153213', 'Version20261120230000', 'Version20261120235900', 'Version20261124160000', 'Version20261124180000', 'Version20261125140000', 'Version20261204120000'] as $name) {
             require_once dirname(__DIR__).'/migrations/'.$name.'.php';
         }
         foreach (['Version20261120153213', 'Version20261120230000', 'Version20261120235900'] as $name) {
@@ -53,13 +53,21 @@ final class AdminMigrationTest extends TestCase
         $batch=new \DoctrineMigrations\Version20261125140000($db,new NullLogger());$batch->up($db->createSchemaManager()->introspectSchema());
         foreach($batch->getSql() as $query){$db->executeStatement($query->getStatement(),$query->getParameters(),$query->getTypes());}
         self::assertSame('Existing private source',$db->fetchOne('SELECT text FROM resume_draft'));self::assertNull($db->fetchOne('SELECT pdf_data FROM resume_draft'));
+        $db->insert('local_work_request',['id'=>str_repeat('a',32),'user_id'=>1,'active_user_key'=>1,'status'=>'queued','locale'=>'uk','input'=>'{}','pdf_data'=>'%PDF-synthetic','created_at'=>'2026-12-01 10:00:00']);
+        $notifyPg=new \DoctrineMigrations\Version20261204120000($postgres,new NullLogger());$notifyPg->up($db->createSchemaManager()->introspectSchema());
+        $notifySql=implode("\n",array_map(static fn($query)=>$query->getStatement(),$notifyPg->getSql()));
+        self::assertStringContainsString('CREATE TABLE admin_cv_notification',$notifySql);self::assertStringContainsString('ON DELETE CASCADE',$notifySql);
+        self::assertStringNotContainsString('DELETE FROM',$notifySql);self::assertStringNotContainsString('INSERT INTO',$notifySql);
+        $notify=new \DoctrineMigrations\Version20261204120000($db,new NullLogger());$notify->up($db->createSchemaManager()->introspectSchema());
+        foreach($notify->getSql() as $query){$db->executeStatement($query->getStatement(),$query->getParameters(),$query->getTypes());}
+        self::assertSame(1,(int)$db->fetchOne('SELECT COUNT(*) FROM local_work_request'));self::assertSame(0,(int)$db->fetchOne('SELECT COUNT(*) FROM admin_cv_notification'));
         $config = \Doctrine\ORM\ORMSetup::createAttributeMetadataConfiguration([dirname(__DIR__).'/src/Entity'], true);
         $config->setNamingStrategy(new \Doctrine\ORM\Mapping\UnderscoreNamingStrategy(CASE_LOWER));
         $em = new \Doctrine\ORM\EntityManager($db, $config);
         $em->getConfiguration()->setUseSchemaEditorApi(true);
         $expected = (new \Doctrine\ORM\Tools\SchemaTool($em))->getSchemaFromMetadata($em->getMetadataFactory()->getAllMetadata());
         $manager = $db->createSchemaManager(); $comparator = $manager->createComparator();
-        foreach (['resume_draft', 'knowledge_entry', 'local_work_request'] as $table) {
+        foreach (['resume_draft', 'knowledge_entry', 'local_work_request', 'admin_cv_notification'] as $table) {
             $diff = $comparator->compareTables($manager->introspectTable($table), $expected->getTable($table));
             self::assertTrue($diff->isEmpty(), implode("\n", $db->getDatabasePlatform()->getAlterTableSQL($diff)));
         }

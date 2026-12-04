@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ 'admin_notifications.request_title'|trans }} · WorkLook{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ path('app_admin_notifications') }}">← {{ 'admin_notifications.title'|trans }}</a><h1>{{ 'admin_notifications.request_title'|trans }}</h1>
+{% include 'admin/_tabs.html.twig' %}
+<section class="panel"><h2 class="admin-email-heading">{{ job.user.email }}</h2><p><span class="badge status-{{ job.status }}">{{ ('batch.status.' ~ job.status)|trans }}</span> · {{ job.createdAt|date('d.m.Y H:i','Europe/Warsaw') }}</p>
+<h3>{{ 'admin_notifications.search_request'|trans }}</h3><p class="description-text">{{ job.input.search_request }}</p>
+<div class="source-badges">{% for source in job.input.selected_sources|default([]) %}<span class="badge">{{ sourceCatalog[source].name }}</span>{% endfor %}</div>
+<p class="help-text">{{ job.input.filename }}</p>
+<div class="notification-actions section"><a class="button primary" href="{{ path('app_admin_request_pdf',{id:job.id}) }}">{{ 'admin_notifications.download'|trans }}</a><a class="button secondary" href="{{ path('app_admin_user',{id:job.user.id}) }}">{{ 'admin_notifications.account'|trans }}</a>{% include 'admin/_impersonate.html.twig' with {target:job.user} only %}</div>
+<p class="help-text">{{ 'admin_notifications.local_help'|trans }}</p>
+</section>
+{% endblock %}

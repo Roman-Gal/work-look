@@ -108,3 +108,12 @@ Next development steps
 5. Add platforms only after confirming API/RSS/partner access.
 The PostgreSQL migration, native queue checks and hosted deployment are complete.
 Do not replace missing integrations with hidden scraping or invented CV facts.
+
+Administrator CV notifications (prepared 2026-12-04)
+LocalWork::start atomically persists the request and a unique AdminCvNotification.
+AdminCvInbox serves metadata and read state; AdminCvInboxSubscriber supplies the
+badge. The admin-notifications Stimulus controller refreshes a role-protected count.
+AdminNotificationController handles inbox, CSRF/audited actions and original PDF.
+AdminCvNotificationSender + app:admin-notifications:send drain the SMTP outbox with
+locking/backoff; a one-minute WorkLook-only cron calls admin-notifications.sh.
+No AI prompt, transfer protocol or customer-result email is involved in this event.

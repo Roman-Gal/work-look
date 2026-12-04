@@ -244,6 +244,10 @@ current. Docker is optional locally and is not a hosting requirement.
 | [Specification](docs/specification.txt) | Original goals and later product decisions |
 | [Research](docs/research/00-README.txt) | API/RSS findings, contracts, requests and dated evidence |
 
+Administrator CV notifications are implemented locally and pending deployment:
+a persistent unread inbox/bell, private request links and a retryable branded email
+outbox for new submissions. See [administration](docs/administration.txt).
+
 Verified hosted runtime: **42bed22**, deployed 2026-12-03. Structured protocol 3
 moves CV/page/email assembly into code and uses one Codex research/adaptation
 invocation per request. The worker creates offline PDF/result/email previews from

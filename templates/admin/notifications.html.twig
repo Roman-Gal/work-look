@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ 'admin_notifications.title'|trans }} · WorkLook{% endblock %}
+{% block content %}
+<span class="eyebrow">WORKLOOK / {{ 'admin.owner'|trans }}</span><h1>{{ 'admin_notifications.title'|trans }}</h1>
+{% include 'admin/_tabs.html.twig' %}
+<section class="panel">
+    <div class="section-title notification-toolbar"><p class="muted">{{ count }} {{ 'admin.records'|trans }}</p><form method="post" action="{{ path('app_admin_notifications_read_all') }}"><input type="hidden" name="_token" value="{{ csrf_token('admin_notifications_read_all') }}"><button class="button secondary">{{ 'admin_notifications.read_all'|trans }}</button></form></div>
+    <div class="notification-filter"><a href="{{ path('app_admin_notifications') }}"{% if not onlyUnread %} aria-current="page"{% endif %}>{{ 'admin.all'|trans }}</a><a href="{{ path('app_admin_notifications',{unread:1}) }}"{% if onlyUnread %} aria-current="page"{% endif %}>{{ 'admin_notifications.unread'|trans }}</a></div>
+    <p class="help-text">{{ 'admin_notifications.delivery_help'|trans }}</p>
+    {% for notification in rows %}
+    <article id="notification-{{ notification.id }}" class="notification-item {{ notification.read_at is null ? 'is-unread' : '' }}">
+        <div class="section-title"><h2>{{ 'admin_notifications.new_cv'|trans }}</h2>{% if notification.read_at is null %}<span class="badge">{{ 'admin_notifications.unread'|trans }}</span>{% endif %}</div>
+        <p><a class="notification-email" href="{{ path('app_admin_user',{id:notification.user_id}) }}">{{ notification.email }}</a> · <time datetime="{{ (notification.created_at ~ ' UTC')|date('c') }}">{{ (notification.created_at ~ ' UTC')|date('d.m.Y H:i','Europe/Warsaw') }}</time></p>
+        <p><span class="badge status-{{ notification.status }}">{{ ('batch.status.' ~ notification.status)|trans }}</span> <span class="help-text">{{ (notification.email_sent_at ? 'admin_notifications.email_sent' : (notification.email_attempts ? 'admin_notifications.email_retry' : 'admin_notifications.email_pending'))|trans }}</span></p>
+        <div class="notification-actions">
+            <form method="post" action="{{ path('app_admin_notification_open',{id:notification.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('admin_notification_open_' ~ notification.id) }}"><button class="button primary">{{ 'admin_notifications.open'|trans }}</button></form>
+            {% if notification.read_at is null %}<form method="post" action="{{ path('app_admin_notification_read',{id:notification.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('admin_notification_read_' ~ notification.id) }}"><button class="button secondary">{{ 'admin_notifications.mark_read'|trans }}</button></form>{% endif %}
+            {% if notification.email_attempts and not notification.email_sent_at %}<form method="post" action="{{ path('app_admin_notification_retry',{id:notification.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('admin_notification_retry_' ~ notification.id) }}"><button class="button secondary">{{ 'admin_notifications.retry_email'|trans }}</button></form>{% endif %}
+        </div>
+    </article>
+    {% else %}<p class="muted">{{ 'admin_notifications.empty'|trans }}</p>{% endfor %}
+    <div class="admin-pagination">{% if page > 1 %}<a class="button secondary" href="{{ path('app_admin_notifications',{page:page-1,unread:onlyUnread?1:0}) }}">← {{ 'admin.previous'|trans }}</a>{% endif %}<span>{{ 'admin.page'|trans }} {{ page }}</span>{% if page * 50 < count %}<a class="button secondary" href="{{ path('app_admin_notifications',{page:page+1,unread:onlyUnread?1:0}) }}">{{ 'admin.next'|trans }} →</a>{% endif %}</div>
+</section>
+{% endblock %}

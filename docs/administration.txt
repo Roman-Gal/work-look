@@ -1,5 +1,5 @@
 WorkLook administration and activity statistics
-2026-12-03
+2026-12-04
 
 The private /admin screen is separate from the normal search dashboard. Only the
 single administrator can access statistics and /admin/users. Navigation is visible
@@ -106,3 +106,44 @@ https://db-ip.com/db/download/ip-to-country-lite
 Deployment verified 2026-12-03 in runtime 42bed22: existing demo account entry/return,
 CSRF, ordinary-role admin denial, both audit transitions and profile POST 405 passed
 over HTTPS. No customer profile, search, result or notification was changed.
+
+CV submission notifications (implemented 2026-12-04; pending deployment)
+-------------------------------------------------------------------------
+Submitting /requests/new creates one AdminCvNotification in the SAME transaction
+as LocalWorkRequest. Uploading/saving a resume draft alone does not notify. Repeated
+submissions returning the existing active request do not create another event.
+A unique request_id constraint protects the one-event invariant. The additive
+Version20261204120000 migration creates only admin_cv_notification, with no backfill
+or emails for older requests. Original accounts, PDFs, requests and results remain.
+
+Only ROLE_ADMIN can access /admin/notifications, its read-only count endpoint,
+/admin/requests/{id} and the protected original-PDF attachment route. Metadata-only
+inbox queries do not fetch CV blobs or source text. The bell appears on admin pages
+and the administrator's ordinary dashboard; it is hidden while impersonating a user.
+The counter refreshes every 30 seconds in a visible tab. Polling is excluded from
+traffic metrics. The list supports unread filtering and 50-row pagination.
+Opening an event uses POST+CSRF to mark it read, then opens the admin request view.
+Mark-read, mark-all-read and retry-mail actions also require CSRF and successful
+audit inserts in the same transaction. Merely viewing the inbox does not mark read.
+
+Email is an asynchronous database outbox, independent of in-app read state and the
+customer's result-notification timestamp. app:admin-notifications:send --limit=20
+sends only to the verified singleton User::ADMIN_EMAIL with the owner marker.
+Administrative mail uses Ukrainian text, the existing Zakon/brand template and a
+trusted DEFAULT_URI /admin/notifications#notification-ID link. No CV, attachments,
+filename, job preferences or candidate email is included in the message body.
+The website's submit handler never calls SMTP. Errors cannot undo an accepted CV.
+A process lock prevents overlapping batches; sent timestamps prevent normal resend.
+Failure retries use 1, 5, 15, 60, 180 and then 360 minute delays, capped at six hours.
+The UI can queue an explicit retry of an unsent message without sending from HTTP.
+SMTP acceptance followed by a database/process failure retains a possible duplicate
+window; mathematically exactly-once delivery is not claimed.
+Deleting the parent request removes the inbox/outbox record, including pending mail.
+Explicit transactional cleanup also works with SQLite FK enforcement disabled.
+
+Production scheduling after migration and activation:
+ * * * * * /bin/sh /usr/home/RH-additional/apps/work-look/current/tools/mydevil/admin-notifications.sh
+The wrapper uses php84, --env=prod --no-debug, umask 077 and a private shared log.
+Preserve all other crontab entries and bot jobs. Use --dry-run to inspect due counts
+without sending, rescheduling or marking anything. Local tests use null/mock mailers;
+deployment verification must use a null transport and rollback synthetic records.

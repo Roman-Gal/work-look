@@ -64,7 +64,13 @@ final class LocalWorkController extends AbstractController
         if (!$this->isCsrfTokenValid('local_work_remove_'.$id,$request->request->getString('_token'))) { throw $this->createAccessDeniedException(); }
         $lock=$locks->createLock('local_work_'.$id,60);
         if (!$lock->acquire()) { throw $this->createAccessDeniedException(); }
-        try { $this->em->remove($job); $this->em->flush(); } finally { $lock->release(); }
+        try {
+            $this->em->wrapInTransaction(function () use ($job): void {
+                // Explicit cleanup also covers SQLite connections without FK enforcement.
+                $this->em->getConnection()->executeStatement('DELETE FROM admin_cv_notification WHERE request_id=?',[$job->id]);
+                $this->em->remove($job);
+            });
+        } finally { $lock->release(); }
         return $this->redirectToRoute('app_local_requests',status:303);
     }
 }
