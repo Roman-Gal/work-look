@@ -1,4 +1,35 @@
-CURRENT VERIFIED STRUCTURED-PROCESSING RELEASE — 2026-12-03
+CURRENT VERIFIED ADMINISTRATOR-NOTIFICATION RELEASE — 2026-12-04
+URL: https://rh-additional.usermd.net/
+Runtime: b6bf8b8f38970acb31bc1ab59f7bee982113ff9d.
+Previous runtime: 42bed22c6773cab0665e856bab502c18583ff188.
+
+Deployed and checked:
+ - Atomic one-per-request administrator inbox/outbox on a NEW /requests/new submission.
+ - Read-only unread counter, visible-tab refresh, unread filter and 50-row pagination.
+ - CSRF/audited read/open/read-all/retry actions; admin-only request/original PDF routes.
+ - Generic Ukrainian owner email with trusted private link, Zakon and shared colors.
+ - No original CV, candidate identity/email, search preferences or attachment in mail.
+ - Dedicated command uses a process lock, sent marker and bounded backoff.
+ - Backup worklook-20261204T145849Z.dump created/list-checked BEFORE migration.
+ - Additive migration Version20261204120000 creates admin_cv_notification only.
+ - No old-request backfill; previously queued records do not generate old alerts.
+ - Native PHP 8.4.28 container/Twig/schema/assets validation passed.
+ - Native PostgreSQL outbox/dedup/brand rendering tested via NullTransport, rollback.
+ - HTTPS inbox/count, anonymous/ordinary-role boundaries and compiled CSS passed.
+ - Polling does not inflate statistics; no read states were changed by live probes.
+ - One minute WorkLook-only cron added; all previous crontab bytes preserved.
+ - Actual cron runs observed without errors; shared notification log is mode 0600.
+ - Existing account/request/result hashes, source data and configuration preserved.
+ - No real CV submission, result publication, model call or SMTP test message.
+ - Public helper files removed; temporary key revoked and fresh SSH login denied.
+
+Local validation: 182 PHP tests / 1127 assertions, 20 Python tests. Synthetic inbox,
+request and email previews passed desktop/mobile layout and real counter JS checks.
+Sender: current/tools/mydevil/admin-notifications.sh; log shared/var/log/admin-notifications.log.
+Private evidence: var/deploy/admin-notify-*.json and apps/deploy-logs/admin-notify-*.
+Later documentation-only commits do not require another runtime deployment.
+
+PREVIOUS VERIFIED STRUCTURED-PROCESSING RELEASE — 2026-12-03
 URL: https://rh-additional.usermd.net/
 Runtime: 42bed22c6773cab0665e856bab502c18583ff188.
 Previous runtime: 1fd05e0d8da0e3ed68d7c8f3c0da929ad204a9e2.

@@ -244,11 +244,12 @@ current. Docker is optional locally and is not a hosting requirement.
 | [Specification](docs/specification.txt) | Original goals and later product decisions |
 | [Research](docs/research/00-README.txt) | API/RSS findings, contracts, requests and dated evidence |
 
-Administrator CV notifications are implemented locally and pending deployment:
-a persistent unread inbox/bell, private request links and a retryable branded email
-outbox for new submissions. See [administration](docs/administration.txt).
+Administrator CV notifications are deployed: an unread inbox/bell, protected
+request/CV links and a retryable branded email outbox for new submissions.
+The counter refreshes every 30 seconds; the WorkLook email job runs every minute.
+See [administration](docs/administration.txt).
 
-Verified hosted runtime: **42bed22**, deployed 2026-12-03. Structured protocol 3
+Verified hosted runtime: **b6bf8b8**, deployed 2026-12-04. Structured protocol 3
 moves CV/page/email assembly into code and uses one Codex research/adaptation
 invocation per request. The worker creates offline PDF/result/email previews from
 ai-result.json, and the server advertises support for protocols 1, 2 and 3.
@@ -257,10 +258,12 @@ and return are active; the separate admin profile editor has been removed.
 
 Native PHP 8.4.28 validation, synthetic structured/legacy PDF generation, HTTPS
 account/admin pages, transfer authentication and demo-account impersonation passed.
-A pre-activation PostgreSQL backup was created. Account and saved-result hashes,
-core counts, environment and cron were preserved with no migration. No real model
-call, result publication or notification was made. Temporary SSH access was
-revoked and fresh key-only login denied. See [local processing](docs/local-processing.txt)
+A pre-migration PostgreSQL backup was created. Account/request/result hashes and
+existing data were preserved. One additive notification table and one WorkLook
+cron job were added; configuration and all other cron entries were preserved.
+Native outbox validation used a null mail transport and rolled back synthetic rows.
+No real model call, result publication or SMTP test email was made. Temporary SSH
+access was revoked and fresh key-only login denied. See [local processing](docs/local-processing.txt)
 and [deployment](docs/mydevil-deployment.txt) for details.
 Older text-only drafts still require a reupload to retain the original PDF and
 acknowledge the current processing notice.

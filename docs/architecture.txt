@@ -109,7 +109,7 @@ Next development steps
 The PostgreSQL migration, native queue checks and hosted deployment are complete.
 Do not replace missing integrations with hidden scraping or invented CV facts.
 
-Administrator CV notifications (prepared 2026-12-04)
+Administrator CV notifications (deployed 2026-12-04, b6bf8b8)
 LocalWork::start atomically persists the request and a unique AdminCvNotification.
 AdminCvInbox serves metadata and read state; AdminCvInboxSubscriber supplies the
 badge. The admin-notifications Stimulus controller refreshes a role-protected count.
