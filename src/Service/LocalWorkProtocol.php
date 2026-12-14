@@ -13,7 +13,7 @@ final class LocalWorkProtocol
     }
     public function metadata(array $data,LocalWorkRequest $job,array $sourceLinks,int $version=2): array
     {
-        $settings=(new LocalSearchSettings())->forInput($job->input);$catalog=new LocalSearchSettings();
+        $catalog=new LocalSearchSettings();$settings=$catalog->forInput($job->input);
         $language=$data['language']??null;
         if(($data['protocol_version']??null)!==$version || !in_array($language,['pl','uk','en'],true)
             || ($settings['requested_language']!=='auto' && $language!==$settings['requested_language'])){throw new \InvalidArgumentException('Invalid result language or workflow version.');}
@@ -42,7 +42,7 @@ final class LocalWorkProtocol
     public function extendResult(array $data,LocalWorkRequest $job,array $clean,array $sourceLinks): array
     {
         $metadata=$this->metadata($data,$job,$sourceLinks);
-        $settings=(new LocalSearchSettings())->forInput($job->input);$catalog=new LocalSearchSettings();
+        $catalog=new LocalSearchSettings();$settings=$catalog->forInput($job->input);
         $source=preg_replace('/\s+/u',' ',$job->input['resume_text']);
         foreach($clean['matches'] as $index=>&$match){
             $original=$data['matches'][$index];$site=$catalog->sourceForUrl($match['url']);

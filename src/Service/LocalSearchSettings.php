@@ -15,6 +15,17 @@ final class LocalSearchSettings
         'workua'=>['name'=>'Work.ua','url'=>'https://www.work.ua/','domain'=>'work.ua'],
         'robota'=>['name'=>'robota.ua','url'=>'https://robota.ua/','domain'=>'robota.ua'],
     ];
+    // Public discovery routes tested with PHP and Java. See docs/search-checks-2026-12-14.txt.
+    public const SEARCH_TIPS=[
+        'solidjobs'=>'/public-api/offers/IT?campaign=jobfind-local-research&pageSize=3&pageIndex=0&search.searchTerm={term} — inspect jobs, not totalCount. Compare contract and pay period.',
+        'dou'=>'/vacancies/feeds/?category={category} — recent RSS only. Check stack beyond titles. Deduplicate by vacancy ID, ignore utm_source.',
+        'djinni'=>'/jobs/rss/?primary_keyword={category} — deduplicate by numeric job ID. Check remote country restrictions in the original.',
+        'justjoinit'=>'/job-offers/all-locations/{lowercase-category} — one card per /job-offer/ slug. Filter tags and location before details.',
+        'nofluffjobs'=>'/pl/{lowercase-category} — shortlist /pl/job/ cards by stack and mode. Check salary unit and contract.',
+        'pracuj'=>'/praca/{keyword};kw — deduplicate by numeric oferta ID. Check role and stack, results can be unrelated.',
+        'workua'=>'/jobs-{slug}/ — direct listing returned 403. Try public search site:work.ua/jobs/ with role and city. Verify the original.',
+        'robota'=>'/zapros/{slug}/ukraine — direct listing returned 403. Try public search site:robota.ua with role and city. Verify the original.',
+    ];
     public function normalize(array $options): array
     {
         $sources=$options['selected_sources']??self::DEFAULT_SOURCES;

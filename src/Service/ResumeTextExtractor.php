@@ -20,8 +20,8 @@ final class ResumeTextExtractor
                 throw new \InvalidArgumentException('resume.'.$code);
             }
         }
-        $binary = $this->phpBinary ?: (PHP_SAPI === 'cli' ? PHP_BINARY : '');
-        if ($binary === '' || !is_file($binary) || !function_exists('proc_open')) { throw new \RuntimeException('resume.unavailable'); }
+        $binary = $this->phpBinary ?: PHP_BINARY;
+        if (!is_file($binary)) { throw new \RuntimeException('resume.unavailable'); }
         $environment = array_fill_keys(array_keys(array_merge(getenv(), $_SERVER, $_ENV)), false);
         foreach (['PATH', 'SystemRoot', 'SYSTEMROOT', 'WINDIR', 'TEMP', 'TMP', 'TMPDIR', 'LANG'] as $name) {
             if (($value = getenv($name)) !== false) { $environment[$name] = $value; }

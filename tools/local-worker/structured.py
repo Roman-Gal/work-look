@@ -35,7 +35,7 @@ def assemble(folder):
     return compile_local(folder, 'assemble')
 
 
-def run(codex, folder, atomic, save_json, validate_shape):
+def run(codex, folder, save_json, validate_shape):
     prepare(folder)
     paths = [folder / name for name in ('ai-input.json', 'ai-result.schema.json', 'AI-TASK.md')]
     fingerprint = hashlib.sha256(b''.join(path.read_bytes() for path in paths)).hexdigest()
@@ -45,6 +45,8 @@ def run(codex, folder, atomic, save_json, validate_shape):
     if target.exists() and receipt.get('input') == fingerprint and receipt.get('output') == hashlib.sha256(target.read_bytes()).hexdigest():
         assemble(folder)
         return
+    if target.exists():
+        raise StructuredError('Existing AI draft preserved. Run assemble or archive the draft before a new model call.')
     temporary = folder / 'ai-result.running.json'
     command = [codex, '-c', 'forced_login_method="chatgpt"', '-c', 'web_search="live"', 'exec', '--ephemeral',
                '--sandbox', 'workspace-write', '--skip-git-repo-check', '-C', str(folder),

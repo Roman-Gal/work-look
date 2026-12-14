@@ -12,7 +12,7 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 #[ORM\UniqueConstraint(name: 'UNIQ_KNOWLEDGE_SEED', columns: ['seed_key'])]
 class KnowledgeEntry
 {
-    public const SITES = ['general', 'solidjobs', 'dou', 'djinni', 'justjoinit', 'nofluffjobs', 'pracuj', 'workua', 'other'];
+    public const SITES = ['general', 'solidjobs', 'dou', 'djinni', 'justjoinit', 'nofluffjobs', 'pracuj', 'workua', 'robota', 'other'];
     #[ORM\Id, ORM\GeneratedValue, ORM\Column]
     public ?int $id = null;
     #[ORM\Column(length: 64, nullable: true)]

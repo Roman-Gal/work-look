@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace App\Command;
 
 use App\Entity\KnowledgeEntry;
+use App\Service\LocalSearchSettings;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -32,6 +33,11 @@ final class SeedKnowledgeCommand extends Command
                 'Review why a vacancy matches, which requirements are missing, whether the description is complete, and which sources or query variants were actually checked. A high score is an explanation aid, not a hiring probability. Keep unknown information explicit and verify the original vacancy before applying.',
                 '', 'Editorial WorkLook review guidance, consistent with the bounded search and immutable-fact CV design.', '2026-11-24'],
         ];
+        foreach (LocalSearchSettings::SEARCH_TIPS as $site => $tip) {
+            $source = LocalSearchSettings::SOURCES[$site];
+            $records[] = ['route-'.$site, $site, 'site_tip', $source['name'].' search shortcuts', $tip, $source['url'],
+                'Public PHP and Java search checks. See docs/search-checks-2026-12-14.txt for coverage and limitations.', '2026-12-14'];
+        }
         $added = 0;
         foreach ($records as [$key, $site, $kind, $title, $content, $url, $notes, $date]) {
             if ($this->em->getRepository(KnowledgeEntry::class)->findOneBy(['seedKey' => 'initial-'.$key])) { continue; }

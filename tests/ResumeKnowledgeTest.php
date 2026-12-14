@@ -4,8 +4,8 @@ namespace App\Tests;
 
 use App\Agent\ToolExecutor;
 use App\Command\SeedKnowledgeCommand;
-use App\Entity\{AgentRun, KnowledgeEntry, Profile, ResumeDraft, User};
-use App\Service\{KnowledgeBase, ManualResumePrompt, ResumeProfilePreparation, ResumeTextExtractor};
+use App\Entity\{AgentRun, KnowledgeEntry, LocalWorkRequest, Profile, ResumeDraft, User};
+use App\Service\{KnowledgeBase, LocalSearchSettings, LocalWork, ManualResumePrompt, ResumeProfilePreparation, ResumeTextExtractor};
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -201,7 +201,29 @@ final class ResumeKnowledgeTest extends WebTestCase
     {
         $command=new CommandTester(new SeedKnowledgeCommand($this->em)); self::assertSame(0,$command->execute([]));
         $entry=$this->em->getRepository(KnowledgeEntry::class)->findOneBy(['seedKey'=>'initial-solid-query']); $entry->title='Reviewed custom title'; $this->em->flush();
-        self::assertSame(0,$command->execute([])); self::assertSame(5,$this->em->getRepository(KnowledgeEntry::class)->count([])); self::assertSame('Reviewed custom title',$entry->title);
+        self::assertSame(0,$command->execute([])); self::assertSame(13,$this->em->getRepository(KnowledgeEntry::class)->count([])); self::assertSame('Reviewed custom title',$entry->title);
+    }
+    public function testSelectedRoutesRespectKnowledgeEditsAndArchives(): void
+    {
+        (new CommandTester(new SeedKnowledgeCommand($this->em)))->execute([]);
+        $job=new LocalWorkRequest($this->owner);
+        $job->input=['resume_text'=>'PHP','selected_sources'=>array_keys(LocalSearchSettings::SOURCES)];
+        $worker=new LocalWork($this->em);
+        $package=$worker->package($job);
+        self::assertCount(5,$package['knowledge']);
+        foreach (LocalSearchSettings::SOURCES as $site=>$source) {
+            self::assertContains($site,KnowledgeEntry::SITES);
+            self::assertSame(LocalSearchSettings::SEARCH_TIPS[$site],$package['selected_sources'][$site]['search_tip']);
+        }
+        $repo=$this->em->getRepository(KnowledgeEntry::class);
+        $repo->findOneBy(['seedKey'=>'initial-route-robota'])->content='Updated route';
+        $repo->findOneBy(['seedKey'=>'initial-route-dou'])->status='archived';
+        $this->em->flush();
+        $job->input['selected_sources']=['robota','dou'];
+        $package=$worker->package($job);
+        self::assertCount(2,$package['selected_sources']);
+        self::assertNull($package['selected_sources']['dou']['search_tip']);
+        self::assertSame('Updated route',$package['selected_sources']['robota']['search_tip']);
     }
     public function testKnowledgeEditsRequireCsrfAndDetectStaleForms(): void
     {

@@ -76,9 +76,11 @@ Listing a platform in KB does not enable its search adapter. The library can hol
 manual notes about researched sites while the live agent remains restricted to
 SOLID.Jobs, DOU and Djinni.
 
-app:knowledge:seed inserts five dated initial notes/templates. Three describe the
-already researched adapters (evidence dated 2026-11-20); two are editorial request
-and review guidance. It performs no network requests. Stable seed keys make it
+app:knowledge:seed inserts the five original notes/templates and eight search tips
+tested on 2026-12-14 (docs/search-checks-2026-12-14.txt). Run it after deploying
+the updated package exporter. Each selected site carries its own published tip,
+outside the limit of 12 other KB notes. The worker uses bundled defaults only
+for older packages. The seed makes no network requests. Stable seed keys make it
 idempotent and preserve all administrator edits. It is not a crawler, automated
 fact-checker or evidence that every website feature remains unchanged.
 

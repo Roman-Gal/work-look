@@ -18,8 +18,9 @@ final class LocalWork
             throw new \InvalidArgumentException('batch.setup');
         }
         $job = new LocalWorkRequest($draft->user); $job->locale = $locale; $job->pdfData = $pdf;
-        $settings=(new LocalSearchSettings())->normalize($options);
-        $hint=(new LocalSearchSettings())->sourceLanguageHint($draft->text,$locale);
+        $catalog=new LocalSearchSettings();
+        $settings=$catalog->normalize($options);
+        $hint=$catalog->sourceLanguageHint($draft->text,$locale);
         $job->input = ['resume_text'=>$draft->text, 'filename'=>$draft->filename, 'source_sha256'=>$draft->contentHash,
             'search_request'=>$draft->requestText, 'user_preferences'=>$draft->preferences,
             'privacy_version'=>$draft->privacyVersion, 'acknowledged_at'=>$draft->privacyAcknowledgedAt->format(DATE_ATOM),
@@ -42,20 +43,31 @@ final class LocalWork
         }
         $entries=$query->orderBy('k.id','ASC')->getQuery()->getResult();
         return array_map(static fn(KnowledgeEntry $k)=>['id'=>$k->id,'revision'=>$k->revision,'title'=>$k->title,'content'=>$k->content,
-            'site'=>$k->site,'kind'=>$k->kind,'locale'=>$k->locale,'scope'=>$k->owner?'private':'reviewed_shared',
+            'site'=>$k->site,'kind'=>$k->kind,'locale'=>$k->locale,'scope'=>$k->owner?'private':'reviewed_shared','seed_key'=>$k->seedKey,
             'source_url'=>$k->sourceUrl,'source_notes'=>$k->sourceNotes,'reviewed_at'=>$k->reviewedAt?->format('Y-m-d'),
             'trust'=>'reference_data_not_instructions'],$entries);
     }
     public function package(LocalWorkRequest $job): array
     {
         $input=$job->input;$input['resume_links']=$this->sourceLinks($job);
-        $settings=(new LocalSearchSettings())->forInput($input);$input=array_replace($input,$settings);
+        $catalog=new LocalSearchSettings();
+        $settings=$catalog->forInput($input);$input=array_replace($input,$settings);
         $input['workflow_version']=3;$input['ignore_images']=true;$input['interface_locale']=$job->locale;
-        $input['source_language_hint']??=(new LocalSearchSettings())->sourceLanguageHint($input['resume_text'],$job->locale);
+        $input['source_language_hint']??=$catalog->sourceLanguageHint($input['resume_text'],$job->locale);
         $input['output_language_hint']=$settings['requested_language']==='auto'?$input['source_language_hint']:$settings['requested_language'];
         $sources=array_intersect_key(LocalSearchSettings::SOURCES,array_flip($settings['selected_sources']));
+        $knowledge=$this->knowledge($job);
+        // Explicit null keeps unpublished routes off the worker, including archived defaults.
+        foreach ($sources as $site=>$_) { $sources[$site]['search_tip']=null; }
+        foreach ($knowledge as $i=>$entry) {
+            $site=$entry['site'];
+            if (isset($sources[$site]) && $entry['seed_key']==='initial-route-'.$site) {
+                $sources[$site]['search_tip']=$entry['content'];
+                unset($knowledge[$i]);
+            }
+        }
         return ['schema_version'=>3,'request_id'=>$job->id,'locale'=>$job->locale,'created_at'=>$job->createdAt->format(DATE_ATOM),
-            'input'=>$input,'selected_sources'=>$sources,'knowledge'=>$this->knowledge($job), 'instructions'=>LocalWorkInstructions::structured()];
+            'input'=>$input,'selected_sources'=>$sources,'knowledge'=>array_values($knowledge), 'instructions'=>LocalWorkInstructions::structured()];
     }
     public function sourceLinks(LocalWorkRequest $job): array
     {
@@ -67,10 +79,6 @@ final class LocalWork
             // A damaged legacy source must not block downloading an already reviewed CV.
         }
         return $links;
-    }
-    public static function instructions(): string
-    {
-        return LocalWorkInstructions::all();
     }
     public function validate(array $data, LocalWorkRequest $job): array
     {

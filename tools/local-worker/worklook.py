@@ -41,7 +41,6 @@ _pipeline_spec.loader.exec_module(pipeline)
 _structured_spec = importlib.util.spec_from_file_location('worklook_structured', Path(__file__).with_name('structured.py'))
 structured = importlib.util.module_from_spec(_structured_spec)
 _structured_spec.loader.exec_module(structured)
-SCHEMA = pipeline.RESULT_SCHEMA
 DAILY = '''# WorkLook: daily processing
 
 This is an operator workspace containing private candidate data. Never upload it to Git.
@@ -51,7 +50,7 @@ earlier chats, another candidate's experience or the operator's own projects.
 
 For queued folders with AI-TASK.md, read ai-input.json and ai-result.schema.json, then write ai-result.json.
 One research/adaptation pass: find vacancies, return a common candidate baseline and per-vacancy structured changes.
-Do not generate PDF/HTML, emails, full CV strings, headings, summaries or conclusions. Code owns these.
+Do not generate PDF/HTML, emails, full CV strings, headings, overall search summaries or conclusions. Code owns these.
 Reference existing resume source_ids. Unchanged background is inherited, not repeated in each vacancy.
 Then run worklook.py assemble --root <workspace> locally. It does NOT sync, publish or email.
 Review preview/result.html, preview/cv-*.pdf and preview/email.html. Code promotes result.json after validation.
@@ -273,7 +272,7 @@ def run_codex(root: Path):
         package = json.loads((folder / 'package.json').read_text(encoding='utf-8'))
         if package.get('schema_version', 1) >= 2:
             try:
-                structured.run(codex, folder, atomic, save_json, pipeline.validate_shape)
+                structured.run(codex, folder, save_json, pipeline.validate_shape)
             except (pipeline.PipelineError, structured.StructuredError) as error:
                 raise TransferError(str(error)) from None
             print('Prepared draft: ' + job_id)
@@ -282,8 +281,7 @@ def run_codex(root: Path):
             '-C', str(folder), '--output-schema', str(folder / 'result.schema.json'),
             '--output-last-message', str(folder / 'result.json'), '-']
         with open(folder / 'codex-log.txt', 'w', encoding='utf-8') as log:
-            environment = {key:value for key,value in os.environ.items() if key not in ['OPENAI_API_KEY','CODEX_API_KEY']}
-            result = subprocess.run(command, input=(folder / 'TASK.md').read_text(encoding='utf-8'), text=True, encoding='utf-8', stdout=log, stderr=log, env=environment)
+            result = subprocess.run(command, input=(folder / 'TASK.md').read_text(encoding='utf-8'), text=True, encoding='utf-8', stdout=log, stderr=log, env=structured.environment())
         if result.returncode:
             # A failed/partial run is never mistaken for a reviewed result on the next invocation.
             incomplete = folder / 'result.json'
@@ -298,6 +296,7 @@ def publish(root: Path, reviewed=False):
     # Sync first also removes revoked/deleted packages before considering local output.
     rows = sync(root)
     origin, token = connection(root)
+    protocols = json.loads((root / 'remote-manifest.json').read_text(encoding='utf-8')).get('supported_result_protocols', [1, 2])
     candidates = []
     for job_id, state in rows.items():
         folder = job_dir(root, job_id)
@@ -309,7 +308,6 @@ def publish(root: Path, reviewed=False):
         package = json.loads((folder / 'package.json').read_text(encoding='utf-8'))
         if result.get('request_id') != job_id or result.get('source_sha256') != package['input']['source_sha256']:
             raise TransferError('Result does not belong to its source package.')
-        protocols = json.loads((root / 'remote-manifest.json').read_text(encoding='utf-8')).get('supported_result_protocols', [1, 2])
         if result.get('protocol_version', 1) not in protocols:
             raise TransferError('The server does not support this result protocol yet. Local previews are ready; nothing uploaded. Deploy the compatible server before publication.')
         if result.get('protocol_version') == 3:

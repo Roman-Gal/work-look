@@ -12,7 +12,7 @@ final class StructuredWorkResult
         (new StructuredResultSchema())->validate($data);
         if ($data['request_id']!==$job->id || $data['source_sha256']!==$job->input['source_sha256']) { throw new \InvalidArgumentException('Result belongs to another request or source.'); }
         $metadata=(new LocalWorkProtocol())->metadata($data,$job,$sourceLinks,3);$language=$metadata['language'];
-        $settings=(new LocalSearchSettings())->forInput($job->input);
+        $catalog=new LocalSearchSettings();$settings=$catalog->forInput($job->input);
         $expected=$settings['requested_language']==='auto'?($data['resume_language']==='other'?($job->input['output_language_hint']??$job->locale):$data['resume_language']):$settings['requested_language'];
         if ($language!==$expected || ($data['resume_language']==='other' && $data['notes']===[])) { throw new \InvalidArgumentException('Result language does not match the CV or explicit choice.'); }
         $source=$this->normalized($job->input['resume_text']);
@@ -33,7 +33,7 @@ final class StructuredWorkResult
             }
             $base[$section]=$this->statements($candidate[$section],$units,false,$baselineChanges);
         }
-        $matches=[];$seen=[];$prepared=0;$catalog=new LocalSearchSettings();
+        $matches=[];$seen=[];$prepared=0;
         foreach ($data['matches'] as $match) {
             $url=$match['url'];$site=$catalog->sourceForUrl($url);
             if (!in_array($site,$settings['selected_sources'],true) || $site!==$match['source'] || isset($seen[$url]) || trim($match['title'])==='' || trim($match['description'])==='') {

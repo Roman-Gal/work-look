@@ -5,8 +5,10 @@ Structured processing (deployed to MyDevil, 2026-12-03; runtime 42bed22)
 -------------------------------------------------------------------------
 The current worker makes ONE Codex research/adaptation invocation per pending job.
 Code builds ai-input.json from extracted text with stable source IDs, selected
-sources/preferences and up to 12 relevant-site KB entries (4000 characters each;
-omissions/truncation are explicit). No PDF images, OCR, credentials or other users.
+sources/preferences, one search tip per selected site and up to 12 other KB entries
+(private prompts first, 4000 characters each, omissions/truncation flagged).
+Older packages use bundled tips. An explicit null from the server disables a tip.
+No PDF images, OCR, credentials or other users.
 AI writes ai-result.json using the shared resources/local-work/result-v3.schema.json:
 a common candidate baseline once, current vacancies and per-vacancy summary/skill/
 experience/project changes. Source references replace repeated full quotes.
@@ -26,7 +28,10 @@ Existing reviewed result.json is never replaced with a different draft implicitl
 Preview pages have no account/deletion/publication forms. They are private files.
 
 01-Download.cmd prepares modern cached inputs, including old schema-2 packages.
-02-Download-and-Codex.cmd downloads, invokes Codex once and assembles automatically.
+02-Download-and-Codex.cmd downloads, invokes Codex once per new request and assembles automatically.
+A saved ai-result.json with a matching receipt is assembled again without calling Codex.
+If the receipt is missing or different, review the draft and run 04-Assemble-local.cmd
+or archive it explicitly before requesting a fresh response.
 The old pipeline.py remains available for legacy three-stage drafts/receipts.
 Protocol-1/2 saved results and publication retries remain compatible on the new server.
 A server manifest must advertise protocol 3 before a new result can be uploaded;

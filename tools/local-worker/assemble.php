@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 use App\Entity\{LocalWorkRequest,User};
-use App\Service\{BrandPalette,CvPdfRenderer,LocalSearchSettings,LocalWorkInstructions,ResumeSourceMap,StructuredWorkResult};
+use App\Service\{BrandPalette,CvPdfRenderer,LocalSearchSettings,LocalWorkInstructions,ResumeSourceMap,StructuredResultSchema,StructuredWorkResult};
 
 require dirname(__DIR__,2).'/vendor/autoload.php';
 
@@ -13,7 +13,7 @@ function save(string $path,string $bytes): void {
     try { chmod($temporary,0600);if (file_put_contents($temporary,$bytes)!==strlen($bytes)) { throw new RuntimeException('Incomplete write.'); } if (!rename($temporary,$path)) { throw new RuntimeException('Atomic save failed.'); } }
     finally { if (is_file($temporary)) { unlink($temporary); } }
 }
-function encoded(mixed $value): string { return json_encode($value,JSON_UNESCAPED_UNICODE|JSON_PRETTY_PRINT|JSON_THROW_ON_ERROR)."\n"; }
+function encoded(mixed $value,int $flags=JSON_PRETTY_PRINT): string { return json_encode($value,JSON_UNESCAPED_UNICODE|$flags|JSON_THROW_ON_ERROR)."\n"; }
 try {
     $action=$argv[1]??'';$folder=realpath($argv[2]??'');
     if (!in_array($action,['prepare','assemble'],true) || !$folder || is_link($argv[2]) || !preg_match('/^[a-f0-9]{32}$/D',basename($folder))) { throw new RuntimeException('Invalid job folder.'); }
@@ -26,16 +26,28 @@ try {
     $project=dirname(__DIR__,2);
     if ($action==='prepare') {
         $selected=array_intersect_key(LocalSearchSettings::SOURCES,array_flip($settings['selected_sources']));
+        foreach ($selected as $site=>$source) {
+            $remote=$package['selected_sources'][$site]??[];
+            $tip=array_key_exists('search_tip',$remote)?$remote['search_tip']:LocalSearchSettings::SEARCH_TIPS[$site];
+            if ($tip!==null) { $selected[$site]['search_tip']=$tip; }
+        }
         $knowledge=array_values(array_filter($package['knowledge']??[],static fn($entry)=>in_array($entry['site']??'general',['general',...$settings['selected_sources']],true)));
+        usort($knowledge,static fn($a,$b)=>(($b['scope']??'')==='private')<=>(($a['scope']??'')==='private'));
         $omitted=max(0,count($knowledge)-12);$knowledge=array_slice($knowledge,0,12);
-        foreach ($knowledge as &$entry) { $entry['content_truncated']=mb_strlen($entry['content']??'')>4000;$entry['content']=mb_substr($entry['content']??'',0,4000); } unset($entry);
+        foreach ($knowledge as $i=>$entry) {
+            $knowledge[$i]=array_intersect_key($entry,array_flip(['site','scope','title','content','reviewed_at','source_url']));
+            if (mb_strlen($entry['content']??'')>4000) {
+                $knowledge[$i]['content']=mb_substr($entry['content'],0,4000);
+                $knowledge[$i]['content_truncated']=true;
+            }
+        }
         save($folder.'/ai-input.json',encoded(['protocol_version'=>3,'request_id'=>$package['request_id'],'source_sha256'=>$package['input']['source_sha256'],
             'processing_date'=>(new DateTimeImmutable('today',new DateTimeZone('Europe/Warsaw')))->format('Y-m-d'),
             'resume_units'=>$units,'resume_links'=>$sourceLinks,'search_request'=>$package['input']['search_request']??'',
             'user_preferences'=>$package['input']['user_preferences']??[],...$settings,
             'output_language_hint'=>$package['input']['output_language_hint']??$package['locale']??'en',
-            'selected_sources'=>$selected,'knowledge'=>$knowledge,'knowledge_entries_omitted'=>$omitted]));
-        save($folder.'/ai-result.schema.json',file_get_contents($project.'/resources/local-work/result-v3.schema.json'));
+            'selected_sources'=>$selected,'knowledge'=>$knowledge,'knowledge_entries_omitted'=>$omitted],JSON_UNESCAPED_SLASHES));
+        save($folder.'/ai-result.schema.json',encoded((new StructuredResultSchema())->schema(),JSON_UNESCAPED_SLASHES));
         save($folder.'/AI-TASK.md',LocalWorkInstructions::structured()."\n");
         echo encoded(['prepared'=>true,'protocol_version'=>3,'source_units'=>count($units),'model_calls'=>0]);exit;
     }

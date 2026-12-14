@@ -1,0 +1,52 @@
+WorkLook public search checks, 14 December 2026 (Europe/Warsaw)
+==============================================================
+Two generic terms, PHP and Java. No CV data, account, application or paid AI.
+Routes are in LocalSearchSettings::SEARCH_TIPS. Counts describe one response
+per query, before checking suitability, expiry or cross-site duplicates.
+
+Site             PHP         Java        Measurement
+SOLID.Jobs       3           3           jobs from page zero, pageSize=3
+DOU              25          25          unique RSS links by category
+Djinni           21          51          unique RSS links by primary_keyword
+Just Join IT     100 -> 50   100 -> 50   anchors -> distinct offer links
+No Fluff Jobs    20 -> 20    20 -> 20    anchors -> distinct /pl/job/ links
+Pracuj.pl        108 -> 50   122 -> 61   anchors -> distinct numeric oferta IDs
+Work.ua          403         web         public results visible via web search
+robota.ua        403         web         public results visible via web search
+
+The direct HTTP probes for the last two sites stopped at 403 for PHP. Both
+terms were visible through public web search. Check the original job before
+including it. Report blocked if inaccessible. Never equate a snippet with
+verification or an inaccessible listing with zero matches.
+
+Suggested first pass
+Use the selected site's category if known, otherwise a focused site search.
+Check skills beyond the title. Only 15 of 25 DOU titles in the PHP feed
+contained PHP. Keep location, remote eligibility and contract constraints.
+Deduplicate within a site by ID, then compare company, role and location
+across sites before reading full descriptions. Keep different roles distinct.
+
+Offline experiment (o200k_base, normalized LF)
+For discovery only, compare raw PHP feed text to title, URL and skill names
+(SOLID.Jobs) or the first 160 plain-text description characters (RSS).
+Rows were joined with newlines, fields with " | ", RSS utm_source removed.
+SOLID.Jobs 3702 -> 110, DOU 41592 -> 2103, Djinni 29634 -> 1504 tokens.
+This illustrates local extraction. The worker does not fetch feeds on prepare
+and web search tools may already shorten their responses.
+
+Manual local input benchmark against ba84d78
+Use tests/Fixtures/structured-work.json, its synthetic package, all eight
+selected sources and the five original shared seed entries in creation order.
+The updated worker also includes all eight new tips. Count each UTF-8 file
+separately with o200k_base, normalizing line endings to LF.
+
+                        Before   After
+ai-input.json             2126    1493
+ai-result.schema.json     3049    1551
+AI-TASK.md                 607     706
+Total                     5782    3750
+
+The JSON schema parses identically. The single-site fixture with no DB notes
+went from 4480 to 2820. These measurements cover the three local files only.
+They exclude tool results, model output and any internal schema processing.
+They cannot predict end-to-end subscription usage or runtime.
