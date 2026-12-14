@@ -1,4 +1,16 @@
-CURRENT VERIFIED ADMINISTRATOR-NOTIFICATION RELEASE — 2026-12-04
+Production domain — 2026-12-14
+Canonical origin and DEFAULT_URI are https://worklook.pl. OVH hosts DNS.
+The apex and www A records point to the MyDevil web server at 77.79.250.96.
+The worklook.pl pointer targets rh-additional.usermd.net and shares its
+public_html, application and database. Keep the target configured. Both domain
+names are covered by the auto-renewing certificate for worklook.pl.
+The old hostname remains available for existing links and clients.
+The sender, administrator login and DNS mail records are unchanged.
+The Windows worker uses https://worklook.pl with its existing DPAPI credential.
+Verified login, CSS, font, authenticated manifest, synthetic PDF and email links.
+This domain change did not replace the application release below.
+
+VERIFIED ADMINISTRATOR-NOTIFICATION RELEASE — 2026-12-04
 URL: https://rh-additional.usermd.net/
 Runtime: b6bf8b8f38970acb31bc1ab59f7bee982113ff9d.
 Previous runtime: 42bed22c6773cab0665e856bab502c18583ff188.

@@ -71,7 +71,7 @@ try {
     $twig->addFunction(new Twig\TwigFunction('importmap',static fn(...$args)=>''));
     $request=Symfony\Component\HttpFoundation\Request::create('/');$request->setLocale($language);
     $twig->addGlobal('app',['request'=>$request,'user'=>['email'=>'offline-preview'],'flashes'=>[]]);
-    $renderer=new CvPdfRenderer($twig,$project,'https://rh-additional.usermd.net');$count=0;
+    $renderer=new CvPdfRenderer($twig,$project,'https://worklook.pl');$count=0;
     foreach ($clean['matches'] as $index=>$match) {
         if ($match['cv_data']===null) { continue; }
         save($output.'/cv-'.($index+1).'.pdf',$renderer->renderStructured($match['cv_data'],$sourceLinks,$language,$clean['candidate_links']));$count++;

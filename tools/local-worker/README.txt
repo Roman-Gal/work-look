@@ -43,7 +43,7 @@ This is a manual transfer utility, not a daemon or a scheduled automation.
 It uses the Python standard library and Windows DPAPI. No OpenAI API key is needed.
 
 Initial setup on Windows, inside the repository:
- python tools/local-worker/worklook.py setup --origin https://rh-additional.usermd.net
+ python tools/local-worker/worklook.py setup --origin https://worklook.pl
 
 Default private workspace: sibling directory JOBFIND/WorkLook-Local.
 The setup creates an encrypted credential and prints only its SHA256 server setting.

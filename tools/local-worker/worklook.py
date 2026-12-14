@@ -333,7 +333,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['setup', 'download', 'download-and-run', 'prepare', 'assemble', 'publish'])
     parser.add_argument('--root', type=Path, default=DEFAULT_ROOT)
-    parser.add_argument('--origin', default='https://rh-additional.usermd.net')
+    parser.add_argument('--origin', default='https://worklook.pl')
     args = parser.parse_args()
     root = args.root.resolve()
     if root.is_symlink():
