@@ -187,9 +187,11 @@ final class ResumeKnowledgeTest extends WebTestCase
     }
     public function testPublishingRequiresReviewAndIsAudited(): void
     {
+        $this->client->getCookieJar()->set(new \Symfony\Component\BrowserKit\Cookie('worklook_locale','pl'));
         $this->client->loginUser($this->admin); $page=$this->client->request('GET','/admin/knowledge/new');
         $fields=['knowledge[title]'=>'Verified PHP note','knowledge[content]'=>'Check the exact contract.','knowledge[status]'=>'published'];
         $this->client->submit($page->filter('form[name="knowledge"]')->form($fields)); self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('form[name="knowledge"]','Publikacja wymaga daty weryfikacji');
         $page=$this->client->request('GET','/admin/knowledge/new');
         $fields['knowledge[sourceNotes]']='Editorial note reviewed by administrator'; $fields['knowledge[reviewedAt]']=gmdate('Y-m-d');
         $this->client->submit($page->filter('form[name="knowledge"]')->form($fields)); self::assertResponseRedirects('/knowledge',303);
@@ -210,6 +212,7 @@ final class ResumeKnowledgeTest extends WebTestCase
         $page=$this->client->request('GET','/knowledge/prompts/'.$id); $form=$page->filter('form[name="knowledge"]')->form(['knowledge[title]'=>'Stale title']);
         $this->em->getConnection()->executeStatement('UPDATE knowledge_entry SET revision = revision + 1 WHERE id = ?',[$id]);
         $this->client->submit($form); self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('form[name="knowledge"]','Матеріал уже змінено. Оновіть сторінку перед збереженням.');
         self::assertSame('My own PHP',$this->em->getConnection()->fetchOne('SELECT title FROM knowledge_entry WHERE id = ?',[$id]));
     }
     public function testDraftRemovalKeepsConfirmedProfileAndPrivatePromptsRemainPrivate(): void
@@ -223,7 +226,7 @@ final class ResumeKnowledgeTest extends WebTestCase
     {
         $this->upload(); $page=$this->client->request('GET','/resume');
         $this->client->submit($page->filter('form[action="/language/pl"]')->form()); self::assertResponseRedirects('/resume',303);
-        $this->client->followRedirect(); self::assertSelectorTextContains('h1','CV bez zbędnego wypełniania');
+        $this->client->followRedirect(); self::assertSelectorTextContains('h1','CV bez zbędnych formularzy');
         $page=$this->client->request('GET','/knowledge'); $this->client->submit($page->filter('form[action="/language/en"]')->form());
         self::assertResponseRedirects('/knowledge',303); $this->client->followRedirect(); self::assertSelectorTextContains('h1','Knowledge base');
         $data=['display_name'=>'Jane Doe','headline'=>'PHP Developer','contact_line'=>'','facts'=>['PHP development at Example Ltd, 2020-2024.']];

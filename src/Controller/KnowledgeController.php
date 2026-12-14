@@ -11,10 +11,11 @@ use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\{Request, Response};
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class KnowledgeController extends AbstractController
 {
-    public function __construct(private EntityManagerInterface $em, private ActivityRecorder $activity) {}
+    public function __construct(private EntityManagerInterface $em, private ActivityRecorder $activity, private TranslatorInterface $translator) {}
     #[Route('/knowledge', name: 'app_knowledge', methods: ['GET'])]
     public function index(Request $request): Response
     {
@@ -68,7 +69,7 @@ final class KnowledgeController extends AbstractController
     private function edit(KnowledgeEntry $entry, Request $request, bool $shared): Response
     {
         $version = $entry->revision; $form = $this->createForm(KnowledgeType::class, $entry, ['shared' => $shared]); $form->handleRequest($request);
-        if ($form->isSubmitted() && (string) $form->get('entryVersion')->getData() !== (string) $version) { $form->addError(new FormError('kb.conflict')); }
+        if ($form->isSubmitted() && (string) $form->get('entryVersion')->getData() !== (string) $version) { $form->addError(new FormError($this->translator->trans('kb.conflict'))); }
         if ($form->isSubmitted() && $form->isValid()) {
             $this->em->wrapInTransaction(function () use ($entry, $request, $shared): void {
                 $entry->updatedAt = new \DateTimeImmutable(); $this->em->persist($entry); $this->em->flush();

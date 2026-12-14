@@ -49,7 +49,7 @@ class KnowledgeEntry
     {
         if ($this->status !== 'published') { return; }
         if ($this->owner !== null || !$this->reviewedAt || $this->reviewedAt->format('Y-m-d') > (new \DateTimeImmutable())->format('Y-m-d') || ($this->sourceUrl === '' && trim($this->sourceNotes) === '')) {
-            $context->buildViolation('kb.publish_validation')->atPath('status')->addViolation();
+            $context->buildViolation('kb.publish_validation')->setTranslationDomain('messages')->atPath('status')->addViolation();
         }
     }
 }

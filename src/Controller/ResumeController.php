@@ -62,7 +62,7 @@ final class ResumeController extends AbstractController
         $requestText = trim($request->request->getString('requestText')); $preferences = trim($request->request->getString('preferences'));
         if (mb_strlen($requestText) > 2000 || mb_strlen($preferences) > 3000) { throw $this->createAccessDeniedException(); }
         $draft->requestText = $requestText; $draft->preferences = $preferences; $draft->updatedAt = new \DateTimeImmutable(); $this->em->flush();
-        $this->addFlash('success', 'flash.saved'); return $this->redirectToRoute('app_resume', status: 303);
+        $this->addFlash('success', 'resume.context_saved'); return $this->redirectToRoute('app_resume', status: 303);
     }
     #[Route('/resume/original.pdf', name:'app_resume_original', methods:['GET'])]
     public function original(): Response

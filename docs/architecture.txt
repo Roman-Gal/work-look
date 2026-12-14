@@ -99,13 +99,14 @@ suggestive words. Absence from the latest RSS window does not mean deletion.
 Raw payloads are not stored in the current DB; normalized data and contentHash are.
 Research GET evidence is stored separately in research/evidence/.
 
-Next development steps
-1. Configure an API key and real profile; review one small live run and search quality.
-2. Add crash recovery, broader user rate limits and status-change history before SaaS use.
-3. Extend capability/DTO contracts, optional-field validation, paging/filter fixtures
-   and source-specific full-description checks.
-4. Add CV translation/rewriting only with provenance validation; later geocoding/routing.
-5. Add platforms only after confirming API/RSS/partner access.
+Remaining work
+1. Evaluate local search and CV adaptation quality on varied candidate inputs.
+   Source references establish provenance, not semantic truth; operator review remains required.
+2. Before broader API use, add crash recovery, user rate limits and status-change history.
+3. Extend API adapter capability/DTO contracts, optional-field validation, paging/filter
+   fixtures and source-specific full-description checks when those adapters are expanded.
+4. Cover letters and geocoding/commute estimates are not implemented.
+5. Add native platform adapters only after confirming API/RSS/partner access.
 The PostgreSQL migration, native queue checks and hosted deployment are complete.
 Do not replace missing integrations with hidden scraping or invented CV facts.
 

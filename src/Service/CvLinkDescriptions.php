@@ -10,8 +10,7 @@ final class CvLinkDescriptions
         if (str_starts_with($url,'mailto:')) { return 'Email · '.substr($url,7); }
         $parts=parse_url($url);$host=strtolower($parts['host']??'');$path=trim($parts['path']??'','/');
         $category='website';$label=$host.($path!==''?'/'.$path:'');
-        if(str_starts_with($url,'mailto:')){$category='email';$label=substr($url,7);}
-        elseif(preg_match('/(^|\.)(github\.com|gitlab\.com|bitbucket\.org)$/',$host)){$category='code';}
+        if(preg_match('/(^|\.)(github\.com|gitlab\.com|bitbucket\.org)$/',$host)){$category='code';}
         elseif(preg_match('/(^|\.)linkedin\.com$/',$host)){$category='linkedin';}
         elseif(preg_match('/(^|\.)(facebook\.com|instagram\.com|x\.com|twitter\.com|t\.me)$/',$host)){$category='social';}
         elseif(preg_match('/(^|\.)(diplomasafe\.com|credly\.com|coursera\.org)$/',$host)){$category='certificate';$label=$host.($path!==''?' · '.basename($path):'');}
@@ -23,9 +22,9 @@ final class CvLinkDescriptions
         }
         if($labelOverride!==null && trim($labelOverride)!==''){$label=$labelOverride;}
         $labels=[
-            'pl'=>['certificate'=>'Certyfikat','code'=>'Kod / GitHub','linkedin'=>'LinkedIn','social'=>'Profil społecznościowy','portfolio'=>'Portfolio','website'=>'Strona','email'=>'Email','other'=>'Link'],
-            'uk'=>['certificate'=>'Сертифікат','code'=>'Код / GitHub','linkedin'=>'LinkedIn','social'=>'Соцмережа','portfolio'=>'Портфоліо','website'=>'Сайт','email'=>'Email','other'=>'Посилання'],
-            'en'=>['certificate'=>'Certificate','code'=>'Code / GitHub','linkedin'=>'LinkedIn','social'=>'Social profile','portfolio'=>'Portfolio','website'=>'Website','email'=>'Email','other'=>'Link'],
+            'pl'=>['certificate'=>'Certyfikat','code'=>'Repozytorium kodu','linkedin'=>'LinkedIn','social'=>'Profil społecznościowy','portfolio'=>'Portfolio','website'=>'Strona','email'=>'Email','other'=>'Link'],
+            'uk'=>['certificate'=>'Сертифікат','code'=>'Репозиторій коду','linkedin'=>'LinkedIn','social'=>'Соцмережа','portfolio'=>'Портфоліо','website'=>'Сайт','email'=>'Email','other'=>'Посилання'],
+            'en'=>['certificate'=>'Certificate','code'=>'Code repository','linkedin'=>'LinkedIn','social'=>'Social profile','portfolio'=>'Portfolio','website'=>'Website','email'=>'Email','other'=>'Link'],
         ];
         $localized=$labels[$language]??$labels['en'];
         return ($localized[$category]??$localized['other']).' · '.$label;

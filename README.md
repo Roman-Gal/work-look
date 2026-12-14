@@ -12,17 +12,17 @@ report and confirmation warning. Users review claims and control applications.
 
 ## Features
 
-- On-demand AI searches processed through a background queue.
+- On-demand searches queued for operator-triggered local processing.
 - SOLID.Jobs JSON API and DOU/Djinni RSS integrations.
 - Match scores, relevant experience and missing-requirement explanations.
-- Private PDF CVs built from selected, verified profile facts.
+- Private PDF CVs built from source-grounded structured data.
 - Vacancy statuses: New, Reviewed, Applied and Skipped.
 - Email-verified accounts and Ukrainian, Polish and English interfaces.
-- One free AI search per verified account; a disabled button reserves future payments.
+- The optional API flow provides one free AI search per verified account; payments are not implemented.
 - A singleton administrator, private traffic statistics and searchable activity logs.
 - Private database-backed text-PDF intake, privacy acknowledgement and saved search requests.
 - Operator-triggered local downloads, optional Codex CLI processing and reviewed result uploads.
-- Three resumable local stages: CV/link analysis, selected-site vacancy research and detailed CV adaptation.
+- One AI pass for CV/link analysis, selected-site vacancy research and structured CV adaptation; code validates and renders the results.
 - Eight selectable job sites, per-site coverage reports and an output language separate from the interface language.
 - Strict/enhanced adaptation settings with a conclusion and disclosed inferences above each vacancy.
 - Account results, owner-only PDF CVs and branded email notifications.
@@ -40,7 +40,7 @@ Demo search and fabricated offers have been removed.
 | Interface | Twig, Symfony UX Turbo/Stimulus, AssetMapper |
 | Database | PostgreSQL, Doctrine ORM and migrations |
 | Queue | Symfony Messenger with Doctrine transport |
-| AI | OpenAI Responses API with bounded tool calls |
+| AI | Operator-triggered Codex processing; optional Responses API agent |
 | PDF | Dompdf with locally hosted Zakon Text fonts |
 | Hosting | MyDevil MD2, FreeBSD, native PHP and cron |
 
@@ -83,7 +83,12 @@ Start the local server:
 php -S 127.0.0.1:8000 -t public tools/router.php
 ~~~
 
-Open [localhost:8000](http://127.0.0.1:8000/). A worker must handle queued searches.
+Open [localhost:8000](http://127.0.0.1:8000/). With `LOCAL_BATCH_ENABLED=1`, requests
+are processed using the [local operator utility](tools/local-worker/README.txt).
+Downloads, AI processing, offline assembly and reviewed publication are separate
+actions. Downloading and assembling cached files do not call AI or send mail.
+
+Only the optional API flow (`LOCAL_BATCH_ENABLED=0`) uses a Messenger search worker.
 When the hosted worker is not handling the shared queue, run one in another terminal:
 
 ~~~sh
@@ -98,7 +103,12 @@ Existing demo credentials are in the ignored var/deploy/mydevil-demo-access.txt.
 The older var/local-access.txt may be obsolete. Credentials, databases, logs and
 local environment files stay outside Git.
 
-## Configure AI
+## Optional API agent
+
+The default local flow uses Codex authenticated through the operator's ChatGPT
+account and does not require an OpenAI API key. See
+[local processing](docs/local-processing.txt) for setup, review and transfer.
+To configure the separate API flow:
 
 ~~~dotenv
 OPENAI_API_KEY=your_private_api_key
@@ -114,10 +124,10 @@ relevant vacancy descriptions. get_my_profile excludes separate name/contact fie
 personal details entered into facts or requests will still be sent. Requests use
 store=false; this does not promise the absence of all provider-side logs.
 
-As of **24 November 2026**, the host has no OpenAI key. Search remains disabled and
-the free allowance is preserved until a key is configured.
+Without an API key, the API flow preserves the free allowance. This does not
+disable operator-assisted requests in the default local flow.
 
-## Search limits
+## API search limits
 
 A run allows at most 12 model calls, 24 tool calls and 4 searches, with a cumulative
 60,000-token budget and an approximately 300-second limit checked between steps.
@@ -137,6 +147,11 @@ need a separate entitlement ledger, not a reset of the trial pointer.
 
 ## Job sources
 
+The local flow offers eight selectable sites: SOLID.Jobs, DOU, Djinni, Just Join IT,
+No Fluff Jobs, Pracuj.pl, Work.ua and robota.ua. The result reports which sources
+were checked or unavailable. These selections do not imply native API adapters.
+The optional API agent uses the three adapters below:
+
 | Source | Access | Current scope |
 | --- | --- | --- |
 | SOLID.Jobs | Public JSON API | Descriptions and structured salary/contract fields |
@@ -154,8 +169,8 @@ HTML pages. CV generation is blocked for summary-only jobs. SOLID currently trea
 an inline description of at least 300 characters as complete; that heuristic still
 needs broader validation.
 
-JustJoinIT, NoFluffJobs, Pracuj, Work.ua and other platforms are researched but are
-not connected to the MVP. See [source research](docs/research/02-job-sources.txt).
+The other selectable sites have no native API adapter. See
+[source research](docs/research/02-job-sources.txt).
 Manual diagnostics perform live GET requests without database writes:
 
 ~~~sh
@@ -166,14 +181,20 @@ php bin/console app:sources:check djinni PHP
 
 ## CV integrity and languages
 
-Enter one self-contained, truthful fact per line. Each fact has a stable ID; each
-run stores an immutable profile snapshot. The model selects and orders known IDs,
-and the server rejects unknown/duplicate IDs. PDFs copy the original text.
+The default local flow assigns stable references to the uploaded CV text. AI
+returns one structured candidate baseline and per-vacancy changes; PHP validates
+the references, preserves source identity/employers/dates and renders the shared
+branded template. Enhanced mode discloses adjacent-skill assumptions for review.
+Source references do not prove that a paraphrase or assumption is true.
+
+The optional API flow uses a manually confirmed profile with one fact per line.
+Its model selects and orders known fact IDs, and PDFs copy those facts verbatim.
 
 Text-based PDF import stores a private draft and supports a manual AI prompt/JSON
 workflow with source-excerpt validation and explicit profile confirmation. OCR is
-not supported. Free-form rewriting, CV translation, cover letters, geocoding and
-commute estimates are not implemented. Match scores and explanations require human review.
+not supported. Local results and adapted CVs use the selected output language,
+independently of the interface. Cover letters, geocoding and commute estimates
+are not implemented. Match scores, explanations and CV claims require human review.
 
 The interface supports **UA / PL / EN**. Ukrainian uses internal locale uk and is the
 default. A validated browser cookie stores the choice for a year. Translations live
@@ -210,12 +231,14 @@ php vendor/phpunit/phpunit/phpunit
 php bin/console lint:container --env=test
 php bin/console lint:twig templates --env=test
 php bin/console lint:yaml config translations
-php bin/console doctrine:schema:validate
-composer audit
+php bin/console doctrine:schema:validate --env=test
+python -m unittest discover -s tools/local-worker -p 'test_*.py'
+composer validate --strict --no-check-publish
+composer audit --locked
 ~~~
 
-The latest full suite passed **139 tests and 820 assertions**. The local transfer
-utility and staged pipeline also passed thirteen tests, including Windows credential encryption. Tests guard the disposable
+The PHP suite covers the application; the Python suite covers local transfer,
+legacy pipeline compatibility and structured assembly, including Windows credential encryption. Tests guard the disposable
 database name before rebuilding its schema and mock external API calls. Coverage
 includes ownership, CSRF, login, escaping, PDFs, immutable facts, sources/XXE,
 verification/expiry/token reuse/throttling, SMTP failures, quotas, queue rollback,
@@ -235,6 +258,7 @@ current. Docker is optional locally and is not a hosting requirement.
 | Document | Contents |
 | --- | --- |
 | [Architecture](docs/architecture.txt) | Agent flow, tools, entities and implementation boundaries |
+| [December review](docs/code-review-2026-12-14.txt) | Security updates, focused fixes, copy review and remaining limits |
 | [Deployment](docs/mydevil-deployment.txt) | Verified release, workers, backups and host operations |
 | [Email registration](docs/email-registration.txt) | Confirmation flow, SMTP and safeguards |
 | [Administration](docs/administration.txt) | Owner account, traffic statistics, activity audit, GeoIP and retention |

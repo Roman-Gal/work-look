@@ -52,6 +52,16 @@ final class AdminCvNotificationTest extends WebTestCase
         return new AdminCvNotificationSender($this->em->getConnection(),$mailer,self::getContainer()->get(Environment::class),self::getContainer()->get(TranslatorInterface::class),
             self::getContainer()->get(LockFactory::class),new NullLogger(),'noreply@worklook.test',$origin);
     }
+    public function testLanguageSwitchKeepsTheCurrentAdminPage(): void
+    {
+        $job=$this->submit();$this->client->loginUser($this->admin);
+        foreach (['/admin/notifications','/admin/requests/'.$job->id] as $path) {
+            $page=$this->client->request('GET',$path);
+            $this->client->submit($page->filter('form[action="/language/pl"]')->form());
+            self::assertResponseRedirects($path,303);
+            $this->client->followRedirect();self::assertResponseIsSuccessful();self::assertSelectorExists('html[lang="pl"]');
+        }
+    }
     public function testSubmissionCreatesExactlyOneTransactionalEventWithoutSynchronousEmail(): void
     {
         $draft=$this->draft();self::assertSame(0,(int)$this->em->getConnection()->fetchOne('SELECT COUNT(*) FROM admin_cv_notification'));

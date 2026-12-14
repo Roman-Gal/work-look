@@ -1,4 +1,5 @@
 {
+    "name": "roman-gal/work-look",
     "description": "AI-assisted job search for Poland and Ukraine, with relevance scoring and fact-grounded PDF CVs.",
     "type": "project",
     "license": "proprietary",
@@ -13,7 +14,7 @@
         "doctrine/orm": "^3.8",
         "dompdf/dompdf": "^3.1",
         "maxmind-db/reader": "~1.14.0",
-        "smalot/pdfparser": "^2.13",
+        "smalot/pdfparser": "^2.15",
         "symfony/asset": "7.4.*",
         "symfony/asset-mapper": "7.4.*",
         "symfony/console": "7.4.*",
